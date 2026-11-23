@@ -10,6 +10,8 @@ import {
   DownloadCloud,
   CheckCircle2,
   AlertCircle,
+  Pause,
+  Play,
   X,
 } from "lucide-react";
 
@@ -19,6 +21,8 @@ interface TransfersModalProps {
   tasks: TransferTask[];
   onClearCompleted: () => void;
   onRemoveTask?: (taskId: string) => void;
+  onPauseTask?: (task: TransferTask) => void;
+  onResumeTask?: (task: TransferTask) => void;
 }
 
 export const TransfersModal: React.FC<TransfersModalProps> = ({
@@ -27,6 +31,8 @@ export const TransfersModal: React.FC<TransfersModalProps> = ({
   tasks,
   onClearCompleted,
   onRemoveTask,
+  onPauseTask,
+  onResumeTask,
 }) => {
   if (!isOpen) return null;
 
@@ -136,10 +142,41 @@ export const TransfersModal: React.FC<TransfersModalProps> = ({
                         <AlertCircle className="w-3.5 h-3.5" />
                         <span>Lỗi</span>
                       </span>
+                    ) : task.status === "paused" ? (
+                      <span className="text-xs font-bold text-amber-400 font-mono">
+                        {task.progress}%
+                      </span>
                     ) : (
                       <span className="text-xs font-bold text-blue-400 font-mono">
                         {task.progress}%
                       </span>
+                    )}
+
+                    {/* Nút Tạm dừng / Tiếp tục nếu là tác vụ tải xuống */}
+                    {task.type === "download" && (task.status === "running" || task.status === "paused") && (
+                      task.status === "paused" ? (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onResumeTask && onResumeTask(task);
+                          }}
+                          className="p-1 rounded-full text-blue-400 hover:text-blue-300 bg-blue-500/15 hover:bg-blue-500/25 active:scale-90 transition-all cursor-pointer"
+                          title="Tiếp tục tải"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-blue-400" />
+                        </button>
+                      ) : (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onPauseTask && onPauseTask(task);
+                          }}
+                          className="p-1 rounded-full text-amber-400 hover:text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 active:scale-90 transition-all cursor-pointer"
+                          title="Tạm dừng tải"
+                        >
+                          <Pause className="w-3.5 h-3.5" />
+                        </button>
+                      )
                     )}
 
                     {/* Nút hủy / xóa tác vụ */}
@@ -159,10 +196,14 @@ export const TransfersModal: React.FC<TransfersModalProps> = ({
                 </div>
 
                 {/* Thanh tiến trình */}
-                {task.status === "running" && (
+                {(task.status === "running" || task.status === "paused") && (
                   <div className="w-full bg-neutral-700/60 rounded-full h-1.5 overflow-hidden">
                     <div
-                      className="bg-gradient-to-r from-blue-500 to-indigo-500 h-1.5 rounded-full transition-all duration-200"
+                      className={`h-1.5 rounded-full transition-all duration-200 ${
+                        task.status === "paused"
+                          ? "bg-gradient-to-r from-amber-500 to-orange-500"
+                          : "bg-gradient-to-r from-blue-500 to-indigo-500"
+                      }`}
                       style={{ width: `${task.progress}%` }}
                     />
                   </div>

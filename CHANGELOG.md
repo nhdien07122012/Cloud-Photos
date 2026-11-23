@@ -4,6 +4,49 @@ Toàn bộ các phiên bản cập nhật, mã bản dựng (build number), chi 
 
 ---
 
+## [v2.0 (Build 35)] - 2026-11-23
+- **Commit SHA**: *(Tự động gắn sau khi commit)*
+- **Mục tiêu**:
+  1. **Bổ sung tính năng Tạm dừng (Pause ⏸️), Tiếp tục (Resume ▶️) và Hủy (Cancel ✕) tiến trình đang tải**:
+     - **Giải pháp kỹ thuật tải nối tiếp thông minh (Resumable Chunk Session)**:
+       + Khởi tạo cơ chế quản lý phiên tải `ActiveDownloadSession` bên trong `telegramDriveService.ts`.
+       + Toàn bộ các khối dữ liệu 512KB (`Api.upload.GetFile`) đã tải về thành công trước khi người dùng bấm Tạm dừng đều được lưu giữ nguyên vẹn trong bộ nhớ đệm phiên.
+       + Khi người dùng bấm **Tiếp tục (Resume ▶️)**, 6 luồng tải song song sẽ tự động quét và chỉ tải nốt các khối dữ liệu còn thiếu (`if (session.chunks[i]) continue`), thanh tiến trình tiếp tục chạy ngay từ số % đã tạm dừng (ví dụ: từ 43% -> 44% -> ... -> 100%) mà không bị tải lại từ đầu, tiết kiệm 100% dữ liệu di động và thời gian chờ đợi.
+     - **Giao diện trực quan trên toàn bộ ứng dụng**:
+       + **Trong Trình xem tệp (`FileViewer.tsx`)**:
+         * Khi đang tải: Hiển thị nút **"Tạm dừng tải ⏸️"** (nền màu hổ phách/amber) và nút **"Hủy ✕"**.
+         * Khi đã tạm dừng: Thẻ tiến trình đổi sang tông màu cảnh báo hổ phách với tiêu đề `"⏸️ Đã tạm dừng tải (43%)"`, hiển thị nút nổi bật **"Tiếp tục tải ▶️"** và nút **"Hủy ✕"**.
+         * Thanh công cụ ở đáy (Bottom Bar): Nút % tiến trình có thể bấm trực tiếp để chuyển đổi qua lại giữa Tạm dừng `[⏸️ 43%]` và Tiếp tục `[▶️ 43%]`.
+       + **Trong Bảng tiến trình truyền tệp (`TransfersModal.tsx`)**:
+         * Bổ sung nút bấm Tạm dừng `[⏸️]` cho các tác vụ đang tải và nút Tiếp tục `[▶️]` cho các tác vụ đang tạm dừng.
+       + **Trong Danh sách tệp (`FileList.tsx`)**:
+         * Huy hiệu tiến trình trên từng thẻ tệp tự động hiển thị nhãn `"43% Tạm dừng"` với màu hổ phách khi tác vụ được tạm dừng.
+  2. **Khắc phục triệt để lỗi Live Activity không hiển thị khi thoát app**:
+     - **Nguyên nhân cốt lõi**:
+       + Trước đây tạo 2 file `DownloadActivityAttributes.swift` độc lập ở 2 thư mục `App/` và `CloudPhotosWidget/`. Trong trình biên dịch Swift, hai file này thuộc 2 Swift Module khác nhau (`App` vs `CloudPhotosWidget`), dẫn đến Swift Type Mangling khác nhau (`App.DownloadActivityAttributes` != `CloudPhotosWidget.DownloadActivityAttributes`). Khi `Activity.request` được gọi từ App, iOS SpringBoard không tìm thấy Widget Extension nào khớp thuộc tính và từ chối khởi chạy.
+     - **Khắc phục**:
+       + Gộp chung một file `App/DownloadActivityAttributes.swift` duy nhất và thêm file reference vào cả 2 Target Membership (`App` và `CloudPhotosWidget`).
+       + Chuẩn hóa identifier của Capacitor Plugin thành `"LiveActivity"` đồng nhất giữa Swift và TypeScript.
+       + Bổ sung kiểm tra và thông báo rõ ràng cho người dùng nếu "Hoạt động trực tiếp" (Live Activities) bị tắt trong mục **Cài đặt iPhone > CloudPhotos**.
+- **Chi tiết thay đổi**:
+  - `ios-photo-app/src/services/telegramDriveService.ts`: Bổ sung `pauseTelegramDownload`, `cancelTelegramDownload`, `DownloadPausedError`, `DownloadCancelledError` và quản lý phiên chunk.
+  - `ios-photo-app/src/types/index.ts`: Bổ sung trạng thái `"paused"` trong `TransferTask`.
+  - `ios-photo-app/src/components/FileViewer.tsx`: Thêm nút Tạm dừng, Tiếp tục, Hủy trong thẻ tiến trình và Bottom Toolbar.
+  - `ios-photo-app/src/components/TransfersModal.tsx`: Thêm nút Tạm dừng và Tiếp tục trên từng mục tải.
+  - `ios-photo-app/src/components/FileList.tsx`: Cập nhật hiển thị trạng thái tạm dừng trên thẻ tệp.
+  - `ios-photo-app/src/App.tsx`: Xử lý `handlePauseDownload`, `handleResumeDownload`, `handleCancelDownload`.
+  - `ios-photo-app/src/services/liveActivityService.ts`: Thêm `pauseDownloadLiveActivity`.
+  - `ios-photo-app/ios/App/App/LiveActivityPlugin.swift`: Cập nhật `@objc(LiveActivity)` và phương thức `pauseActivity`.
+  - `ios-photo-app/ios/App/App/DownloadBackgroundManager.swift`: Bổ sung ghi log chi tiết lỗi Live Activities.
+  - `ios-photo-app/setup-widget-project.cjs`: Đồng bộ Target Membership dùng chung `App/DownloadActivityAttributes.swift`.
+  - `ios-photo-app/src/components/SettingsModal.tsx`: Hiển thị Build 35.
+- **Lệnh hoàn tác mẫu (Rollback)**:
+  ```bash
+  git revert HEAD --no-edit
+  ```
+
+---
+
 ## [v2.0 (Build 34)] - 2026-11-23
 - **Commit SHA**: *(Tự động gắn sau khi commit)*
 - **Mục tiêu**:

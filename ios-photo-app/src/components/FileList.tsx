@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Share2,
   Rocket,
+  Pause,
 } from "lucide-react";
 
 interface FileListProps {
@@ -35,7 +36,7 @@ interface FileListProps {
   onDeleteFile: (file: CloudFile) => void;
   onOpenUpload: () => void;
   downloadedFileIds?: Set<number>;
-  activeDownloads?: Map<number, { progress: number; speed?: string }>;
+  activeDownloads?: Map<number, { progress: number; speed?: string; isPaused?: boolean }>;
   onOpenTransfers?: () => void;
   onShareFile?: (file: CloudFile) => void;
 }
@@ -241,11 +242,23 @@ export const FileList: React.FC<FileListProps> = ({
                       {activeDownloads?.has(file.messageId) ? (
                         <button
                           onClick={() => onOpenTransfers?.()}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-400 text-[10px] font-bold shrink-0 animate-pulse hover:bg-blue-500/25 active:scale-95 transition-all cursor-pointer"
-                          title={`Đang tải: ${activeDownloads.get(file.messageId)?.progress || 0}%. Chạm để xem danh sách tiến trình.`}
+                          className={`flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-bold shrink-0 transition-all cursor-pointer ${
+                            activeDownloads.get(file.messageId)?.isPaused
+                              ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
+                              : "bg-blue-500/15 border-blue-500/30 text-blue-400 animate-pulse hover:bg-blue-500/25"
+                          }`}
+                          title={`Tiến trình tải: ${activeDownloads.get(file.messageId)?.progress || 0}%. Chạm để xem danh sách tiến trình.`}
                         >
-                          <RefreshCw className="w-3 h-3 animate-spin" />
-                          <span>{activeDownloads.get(file.messageId)?.progress || 0}%</span>
+                          {activeDownloads.get(file.messageId)?.isPaused ? (
+                            <Pause className="w-3 h-3" />
+                          ) : (
+                            <RefreshCw className="w-3 h-3 animate-spin" />
+                          )}
+                          <span>
+                            {activeDownloads.get(file.messageId)?.isPaused
+                              ? `${activeDownloads.get(file.messageId)?.progress || 0}% Tạm dừng`
+                              : `${activeDownloads.get(file.messageId)?.progress || 0}%`}
+                          </span>
                         </button>
                       ) : downloadedFileIds?.has(file.messageId) ? (
                         <div className="flex items-center gap-0.5 shrink-0">
@@ -390,14 +403,24 @@ export const FileList: React.FC<FileListProps> = ({
 
                     {/* Tiến trình tải trong Grid View */}
                     {activeDownloads?.has(file.messageId) && (
-                      <div className="absolute inset-x-1 bottom-0 bg-neutral-950/90 border border-blue-500/40 rounded-lg p-1 flex items-center justify-between text-[9px] font-bold text-blue-400">
+                      <div className={`absolute inset-x-1 bottom-0 bg-neutral-950/90 border rounded-lg p-1 flex items-center justify-between text-[9px] font-bold ${
+                        activeDownloads.get(file.messageId)?.isPaused
+                          ? "border-amber-500/40 text-amber-400"
+                          : "border-blue-500/40 text-blue-400"
+                      }`}>
                         <span className="flex items-center gap-1">
-                          <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                          {activeDownloads.get(file.messageId)?.isPaused ? (
+                            <Pause className="w-2.5 h-2.5" />
+                          ) : (
+                            <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                          )}
                           <span>{activeDownloads.get(file.messageId)?.progress || 0}%</span>
                         </span>
                         <div className="w-10 bg-neutral-800 rounded-full h-1 overflow-hidden">
                           <div
-                            className="bg-blue-500 h-1 rounded-full transition-all duration-200"
+                            className={`h-1 rounded-full transition-all duration-200 ${
+                              activeDownloads.get(file.messageId)?.isPaused ? "bg-amber-500" : "bg-blue-500"
+                            }`}
                             style={{ width: `${activeDownloads.get(file.messageId)?.progress || 0}%` }}
                           />
                         </div>

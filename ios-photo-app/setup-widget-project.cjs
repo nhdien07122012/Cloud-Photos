@@ -55,7 +55,7 @@ if (!widgetTargetUuid) {
 
   // 3. Tạo Sources Build Phase riêng biệt cho Widget Target
   const widgetSources = [
-    'CloudPhotosWidget/DownloadActivityAttributes.swift',
+    'App/DownloadActivityAttributes.swift',
     'CloudPhotosWidget/CloudPhotosWidget.swift',
     'CloudPhotosWidget/CloudPhotosWidgetBundle.swift'
   ];
@@ -82,13 +82,13 @@ for (const key in configs) {
       cfg.buildSettings.TARGETED_DEVICE_FAMILY = '"1,2"';
       cfg.buildSettings.INFOPLIST_FILE = '"CloudPhotosWidget/Info.plist"';
       cfg.buildSettings.PRODUCT_BUNDLE_IDENTIFIER = `"${widgetBundleId}"`;
-      cfg.buildSettings.CURRENT_PROJECT_VERSION = '34';
+      cfg.buildSettings.CURRENT_PROJECT_VERSION = '35';
       cfg.buildSettings.MARKETING_VERSION = '1.3.0';
       cfg.buildSettings.CODE_SIGN_STYLE = 'Automatic';
       cfg.buildSettings.SKIP_INSTALL = 'YES';
     } else if (pName === 'App' || cfg.buildSettings.PRODUCT_NAME === undefined) {
       if (cfg.buildSettings.CURRENT_PROJECT_VERSION) {
-        cfg.buildSettings.CURRENT_PROJECT_VERSION = '34';
+        cfg.buildSettings.CURRENT_PROJECT_VERSION = '35';
       }
     }
   }
@@ -118,6 +118,17 @@ try {
   }
 } catch (depErr) {
   console.warn('Cảnh báo khi kiểm tra Target Dependency:', depErr.message);
+}
+
+// 7. Đồng bộ file reference chia sẻ giữa App và CloudPhotosWidget
+const fileRefs = project.pbxFileReferenceSection();
+for (const k in fileRefs) {
+  if (k.endsWith('_comment')) continue;
+  const ref = fileRefs[k];
+  if (ref && ref.path && ref.path.includes('CloudPhotosWidget/DownloadActivityAttributes.swift')) {
+    ref.path = '"App/DownloadActivityAttributes.swift"';
+    console.log('Đã cập nhật path sang App/DownloadActivityAttributes.swift');
+  }
 }
 
 // Ghi lại tệp project.pbxproj

@@ -2,15 +2,16 @@ import Foundation
 import Capacitor
 
 /**
- * LiveActivityPlugin - Plugin Capacitor cung cấp cầu nối điều khiển Live Activity và Tác vụ chạy nền iOS
+ * LiveActivity - Plugin Capacitor cung cấp cầu nối điều khiển Live Activity và Tác vụ chạy nền iOS
  */
-@objc(LiveActivityPlugin)
-public class LiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
-    public let identifier = "LiveActivityPlugin"
+@objc(LiveActivity)
+public class LiveActivity: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "LiveActivity"
     public let jsName = "LiveActivity"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "startActivity", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "updateActivity", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pauseActivity", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "endActivity", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "isSupported", returnType: CAPPluginReturnPromise)
     ]
@@ -22,16 +23,36 @@ public class LiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
         let fileCategory = call.getString("fileCategory") ?? "app"
 
         DispatchQueue.main.async {
-            DownloadBackgroundManager.shared.startDownload(
+            let res = DownloadBackgroundManager.shared.startDownload(
                 taskId: taskId,
                 fileName: fileName,
                 fileSizeFormatted: fileSizeFormatted,
                 fileCategory: fileCategory
             )
             call.resolve([
-                "success": true,
+                "success": res["success"] as? Bool ?? true,
+                "error": res["error"] as? String ?? "",
                 "taskId": taskId
             ])
+        }
+    }
+
+    @objc func pauseActivity(_ call: CAPPluginCall) {
+        guard let taskId = call.getString("taskId") else {
+            call.reject("Thiếu taskId")
+            return
+        }
+        let progress = call.getDouble("progress") ?? 0.0
+        let downloadedFormatted = call.getString("downloadedFormatted") ?? ""
+        DispatchQueue.main.async {
+            DownloadBackgroundManager.shared.updateProgress(
+                taskId: taskId,
+                progress: progress,
+                speed: "Đã tạm dừng",
+                downloadedFormatted: downloadedFormatted,
+                statusMessage: "Tạm dừng tải"
+            )
+            call.resolve(["success": true])
         }
     }
 

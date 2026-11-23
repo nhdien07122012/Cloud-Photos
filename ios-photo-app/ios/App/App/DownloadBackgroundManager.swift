@@ -36,7 +36,7 @@ public class DownloadBackgroundManager: NSObject {
         fileName: String,
         fileSizeFormatted: String,
         fileCategory: String
-    ) {
+    ) -> [String: Any] {
         // 1. Kích hoạt iOS Background Task để duy trì kết nối mạng và WKWebView khi thoát app
         if bgTaskId == .invalid {
             bgTaskId = UIApplication.shared.beginBackgroundTask(withName: "CloudDriveDownloadTask") { [weak self] in
@@ -50,11 +50,12 @@ public class DownloadBackgroundManager: NSObject {
             print("[DownloadBackgroundManager] Đã đăng ký tác vụ chạy nền, thời gian khả dụng:", UIApplication.shared.backgroundTimeRemaining)
         }
 
-        // 2. Kích hoạt Live Activity nếu thiết bị hỗ trợ (iOS 16.2+)
-        if #available(iOS 16.2, *) {
+        // 2. Kích hoạt Live Activity nếu thiết bị hỗ trợ (iOS 16.1+)
+        if #available(iOS 16.1, *) {
             guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-                print("[DownloadBackgroundManager] Quyền Live Activities chưa được bật trong Cài đặt iOS")
-                return
+                let msg = "Cần bật 'Hoạt động trực tiếp' (Live Activities) trong Cài đặt iPhone > CloudPhotos"
+                print("[DownloadBackgroundManager] WARNING:", msg)
+                return ["success": false, "error": msg]
             }
 
             let attributes = DownloadActivityAttributes(
@@ -74,17 +75,31 @@ public class DownloadBackgroundManager: NSObject {
             )
 
             do {
-                let activity = try Activity.request(
-                    attributes: attributes,
-                    content: .init(state: initialState, staleDate: nil)
-                )
-                activeActivities[taskId] = activity
-                lastUpdateTimes[taskId] = Date().timeIntervalSince1970
-                print("[DownloadBackgroundManager] Đã tạo Live Activity thành công, ID:", activity.id)
+                if #available(iOS 16.2, *) {
+                    let activity = try Activity.request(
+                        attributes: attributes,
+                        content: .init(state: initialState, staleDate: nil)
+                    )
+                    activeActivities[taskId] = activity
+                    lastUpdateTimes[taskId] = Date().timeIntervalSince1970
+                    print("[DownloadBackgroundManager] Đã tạo Live Activity thành công (iOS 16.2+), ID:", activity.id)
+                } else {
+                    let activity = try Activity.request(
+                        attributes: attributes,
+                        contentState: initialState,
+                        pushType: nil
+                    )
+                    activeActivities[taskId] = activity
+                    lastUpdateTimes[taskId] = Date().timeIntervalSince1970
+                    print("[DownloadBackgroundManager] Đã tạo Live Activity thành công (iOS 16.1), ID:", activity.id)
+                }
+                return ["success": true]
             } catch {
                 print("[DownloadBackgroundManager] Không thể tạo Live Activity:", error.localizedDescription)
+                return ["success": false, "error": error.localizedDescription]
             }
         }
+        return ["success": false, "error": "Thiết bị iOS < 16.1 không hỗ trợ Live Activities"]
     }
 
     /**

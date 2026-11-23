@@ -23,6 +23,12 @@ export interface LiveActivityPluginInterface {
     statusMessage?: string;
   }): Promise<{ success: boolean }>;
 
+  pauseActivity(options: {
+    taskId: string;
+    progress: number;
+    downloadedFormatted: string;
+  }): Promise<{ success: boolean }>;
+
   endActivity(options: {
     taskId: string;
     fileName?: string;
@@ -107,6 +113,26 @@ export async function updateDownloadLiveActivity(
     });
   } catch (err) {
     console.warn("[LiveActivity] Lỗi cập nhật tiến trình:", err);
+  }
+}
+
+/**
+ * Tạm dừng Live Activity
+ */
+export async function pauseDownloadLiveActivity(
+  taskId: string,
+  percent: number,
+  downloadedFormatted?: string
+): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    await LiveActivity.pauseActivity({
+      taskId,
+      progress: Math.min(1.0, Math.max(0.0, percent / 100)),
+      downloadedFormatted: downloadedFormatted || `${percent}%`,
+    });
+  } catch (err) {
+    console.warn("[LiveActivity] Lỗi tạm dừng Live Activity:", err);
   }
 }
 

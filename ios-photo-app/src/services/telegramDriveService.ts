@@ -525,14 +525,86 @@ export async function fetchDriveFiles(
 const inFlightDownloads = new Map<number, Promise<{ blob: Blob; fileName: string; mimeType: string }>>();
 const downloadListeners = new Map<number, Set<(progress: number, speed?: string) => void>>();
 
+export class DownloadPausedError extends Error {
+  code = "DOWNLOAD_PAUSED";
+  constructor(message = "Tiến trình tải đã được tạm dừng.") {
+    super(message);
+    this.name = "DownloadPausedError";
+  }
+}
+
+export class DownloadCancelledError extends Error {
+  code = "DOWNLOAD_CANCELLED";
+  constructor(message = "Tiến trình tải đã bị hủy.") {
+    super(message);
+    this.name = "DownloadCancelledError";
+  }
+}
+
+interface ActiveDownloadSession {
+  messageId: number;
+  totalSize: number;
+  totalChunks: number;
+  chunks: (Buffer | null)[];
+  downloadedBytes: number;
+  isPaused: boolean;
+  isCancelled: boolean;
+}
+
+const activeDownloadSessions = new Map<number, ActiveDownloadSession>();
+
+/**
+ * Tạm dừng tiến trình tải tệp của một messageId
+ */
+export function pauseTelegramDownload(messageId: number): boolean {
+  const session = activeDownloadSessions.get(messageId);
+  if (session) {
+    session.isPaused = true;
+    const listeners = downloadListeners.get(messageId);
+    if (listeners) {
+      const percent = session.totalSize > 0
+        ? Math.round((session.downloadedBytes / session.totalSize) * 100)
+        : 0;
+      listeners.forEach((fn) => {
+        try {
+          fn(percent, "Đã tạm dừng");
+        } catch {}
+      });
+    }
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Hủy bỏ tiến trình tải tệp của một messageId
+ */
+export function cancelTelegramDownload(messageId: number): boolean {
+  const session = activeDownloadSessions.get(messageId);
+  if (session) {
+    session.isCancelled = true;
+  }
+  activeDownloadSessions.delete(messageId);
+  inFlightDownloads.delete(messageId);
+  downloadListeners.delete(messageId);
+  return true;
+}
+
+/**
+ * Kiểm tra xem tệp có đang trong trạng thái tạm dừng hay không
+ */
+export function isDownloadPaused(messageId: number): boolean {
+  return activeDownloadSessions.get(messageId)?.isPaused === true;
+}
+
 /**
  * Trình tải tệp tốc độ cao đa luồng song song (Parallel Multi-Worker Downloader)
- * Tăng tốc độ tải từ 200-300 KB/s lên 10-25 MB/s (Gấp 30x - 50x lần)
- * bằng cách chia nhỏ tệp thành các khối 512KB (chunk tối đa của Telegram MTProto) và tải đồng thời trên 6 luồng song song.
+ * Hỗ trợ Tạm dừng (Pause), Tiếp tục (Resume) và Hủy bỏ (Cancel)
  */
 async function downloadMediaFast(
   client: any,
   targetMedia: any,
+  messageId: number,
   onProgress?: (currentBytes: number, totalBytes: number) => void
 ): Promise<Buffer> {
   const { Api, utils } = await import("telegram");
@@ -546,23 +618,53 @@ async function downloadMediaFast(
     if (totalSize > 512 * 1024 && info.location) {
       const CHUNK_SIZE = 512 * 1024; // 512 KB - kích thước tối đa cho phép của upload.GetFile
       const totalChunks = Math.ceil(totalSize / CHUNK_SIZE);
-      const chunks: Buffer[] = new Array(totalChunks);
+
+      let session = activeDownloadSessions.get(messageId);
+      if (!session) {
+        session = {
+          messageId,
+          totalSize,
+          totalChunks,
+          chunks: new Array(totalChunks).fill(null),
+          downloadedBytes: 0,
+          isPaused: false,
+          isCancelled: false,
+        };
+        activeDownloadSessions.set(messageId, session);
+      } else {
+        session.isPaused = false;
+        session.isCancelled = false;
+      }
 
       let sender = await client.getSender(info.dcId || undefined);
       const CONCURRENCY = Math.min(6, totalChunks); // 6 luồng tải song song tối ưu băng thông
 
       let nextChunkIdx = 0;
-      let downloadedBytes = 0;
 
       const worker = async () => {
         while (true) {
+          if (session!.isPaused) {
+            throw new DownloadPausedError();
+          }
+          if (session!.isCancelled) {
+            throw new DownloadCancelledError();
+          }
+
           const i = nextChunkIdx++;
           if (i >= totalChunks) break;
+
+          // Nếu khối này đã tải trước đó (trước khi tạm dừng), tái sử dụng không tải lại
+          if (session!.chunks[i]) {
+            continue;
+          }
 
           const offset = i * CHUNK_SIZE;
 
           let retries = 3;
           while (retries > 0) {
+            if (session!.isPaused) throw new DownloadPausedError();
+            if (session!.isCancelled) throw new DownloadCancelledError();
+
             try {
               const req = new Api.upload.GetFile({
                 precise: true,
@@ -574,15 +676,18 @@ async function downloadMediaFast(
               const res: any = await client.invokeWithSender(req, sender);
               if (res && res.bytes) {
                 const chunkBuf = Buffer.from(res.bytes);
-                chunks[i] = chunkBuf;
-                downloadedBytes += chunkBuf.length;
+                session!.chunks[i] = chunkBuf;
+                session!.downloadedBytes += chunkBuf.length;
 
                 if (onProgress) {
-                  onProgress(downloadedBytes, totalSize);
+                  onProgress(session!.downloadedBytes, totalSize);
                 }
               }
               break;
             } catch (err: any) {
+              if (err instanceof DownloadPausedError || err instanceof DownloadCancelledError) {
+                throw err;
+              }
               if (err && err.newDc) {
                 console.log(`[downloadMediaFast] DC migration sang DC ${err.newDc}`);
                 sender = await client.getSender(err.newDc);
@@ -602,16 +707,24 @@ async function downloadMediaFast(
       const workers = Array.from({ length: CONCURRENCY }, () => worker());
       await Promise.all(workers);
 
+      if (session.isPaused) throw new DownloadPausedError();
+      if (session.isCancelled) throw new DownloadCancelledError();
+
       // Đảm bảo không khối nào bị thiếu dữ liệu
       for (let i = 0; i < totalChunks; i++) {
-        if (!chunks[i]) {
+        if (!session.chunks[i]) {
           throw new Error(`Khối dữ liệu #${i} chưa hoàn tất`);
         }
       }
 
-      return Buffer.concat(chunks);
+      const fullBuffer = Buffer.concat(session.chunks as Buffer[]);
+      activeDownloadSessions.delete(messageId);
+      return fullBuffer;
     }
-  } catch (fastErr) {
+  } catch (fastErr: any) {
+    if (fastErr instanceof DownloadPausedError || fastErr instanceof DownloadCancelledError) {
+      throw fastErr;
+    }
     console.warn("Chế độ tải siêu tốc gặp sự cố, tự động dùng downloadMedia chuẩn:", fastErr);
   }
 
@@ -680,6 +793,7 @@ export async function downloadTelegramFile(
       const rawBuffer: any = await downloadMediaFast(
         client,
         targetMedia,
+        messageId,
         (currentBytes: number, totalBytes: number) => {
           const now = Date.now();
           const percent = totalBytes > 0 ? Math.round((currentBytes / totalBytes) * 100) : 0;
@@ -726,6 +840,20 @@ export async function downloadTelegramFile(
         fileName,
         mimeType,
       };
+    } catch (err: any) {
+      if (err instanceof DownloadPausedError) {
+        inFlightDownloads.delete(messageId);
+        downloadListeners.delete(messageId);
+      } else if (err instanceof DownloadCancelledError) {
+        inFlightDownloads.delete(messageId);
+        downloadListeners.delete(messageId);
+        activeDownloadSessions.delete(messageId);
+      } else {
+        inFlightDownloads.delete(messageId);
+        downloadListeners.delete(messageId);
+        activeDownloadSessions.delete(messageId);
+      }
+      throw err;
     } finally {
       inFlightDownloads.delete(messageId);
       downloadListeners.delete(messageId);

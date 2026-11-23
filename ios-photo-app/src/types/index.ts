@@ -50,11 +50,13 @@ export interface TransferTask {
   size: number;
   sizeFormatted: string;
   type: "upload" | "download";
-  status: "pending" | "running" | "completed" | "error";
+  status: "pending" | "running" | "completed" | "error" | "paused";
   progress: number; // 0 - 100
   speed?: string; // e.g. "3.5 MB/s"
   error?: string;
   createdAt: number;
+  messageId?: number;
+  fileMeta?: CloudFile;
 }
 
 export interface DriveStats {

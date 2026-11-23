@@ -19,6 +19,8 @@ import {
   uploadDriveFile,
   deleteDriveFiles,
   downloadTelegramFile,
+  pauseTelegramDownload,
+  cancelTelegramDownload,
   SAMPLE_FILES,
 } from "./services/telegramDriveService";
 import {
@@ -40,6 +42,7 @@ import { shareOrSideloadCloudFile } from "./services/shareService";
 import {
   startDownloadLiveActivity,
   updateDownloadLiveActivity,
+  pauseDownloadLiveActivity,
   endDownloadLiveActivity,
 } from "./services/liveActivityService";
 import {
@@ -74,8 +77,8 @@ export function App() {
 
   // Danh sách các tệp đã tải nội dung về Cache ứng dụng (Offline ready)
   const [downloadedFileIds, setDownloadedFileIds] = useState<Set<number>>(new Set());
-  // Trạng thái các tệp đang tải xuống (messageId -> { progress, speed })
-  const [activeDownloads, setActiveDownloads] = useState<Map<number, { progress: number; speed?: string }>>(new Map());
+  // Trạng thái các tệp đang tải xuống (messageId -> { progress, speed, isPaused, file })
+  const [activeDownloads, setActiveDownloads] = useState<Map<number, { progress: number; speed?: string; isPaused?: boolean; file?: CloudFile }>>(new Map());
 
   // Tiến trình truyền tệp (Upload / Download)
   const [transferTasks, setTransferTasks] = useState<TransferTask[]>([]);
@@ -372,17 +375,13 @@ export function App() {
       return;
     }
 
-    // 2. Ngăn chặn 100% xung đột: Nếu tệp này đang trong tiến trình tải, tuyệt đối không tạo thêm tác vụ!
+    // 2. Kiểm tra nếu tệp này đang trong tiến trình tải
     const taskId = `dl-${file.messageId}`;
-    const isAlreadyRunning =
-      activeDownloads.has(file.messageId) ||
-      transferTasks.some(
-        (t) => t.id === taskId && (t.status === "running" || t.status === "pending")
-      );
+    const currentActive = activeDownloads.get(file.messageId);
 
-    if (isAlreadyRunning) {
-      const currentProg = activeDownloads.get(file.messageId)?.progress || 0;
-      showToast(`Tệp "${file.name}" đang được tải (${currentProg}%) ⏳`);
+    // Nếu đang tải và không bị tạm dừng thì thông báo
+    if (currentActive && !currentActive.isPaused) {
+      showToast(`Tệp "${file.name}" đang được tải (${currentActive.progress}%) ⏳`);
       return;
     }
 
@@ -393,30 +392,38 @@ export function App() {
       sizeFormatted: file.sizeFormatted,
       type: "download",
       status: "running",
-      progress: 0,
+      progress: currentActive?.progress || 0,
       speed: "Đang kết nối...",
       createdAt: Date.now(),
+      messageId: file.messageId,
+      fileMeta: file,
     };
 
-    // Luôn lọc bỏ taskId cũ nếu có để danh sách không bao giờ bị trùng lặp
+    // Cập nhật task và active download
     setTransferTasks((prev) => [newTask, ...prev.filter((t) => t.id !== taskId)]);
     setActiveDownloads((prev) => {
       const next = new Map(prev);
-      next.set(file.messageId, { progress: 0, speed: "Đang kết nối..." });
+      next.set(file.messageId, {
+        progress: currentActive?.progress || 0,
+        speed: "Đang kết nối...",
+        isPaused: false,
+        file,
+      });
       return next;
     });
-    showToast(`Đang tải ${file.name} vào Cloud app...`);
+
+    showToast(currentActive?.isPaused ? `Tiếp tục tải ${file.name}...` : `Đang tải ${file.name} vào Cloud app...`);
     startDownloadLiveActivity(taskId, file);
 
     try {
       await downloadTelegramFile(config, file.messageId, (percent, speed) => {
         const rounded = Math.round(percent);
         setTransferTasks((prev) =>
-          prev.map((t) => (t.id === taskId ? { ...t, progress: rounded, speed } : t))
+          prev.map((t) => (t.id === taskId ? { ...t, status: "running", progress: rounded, speed } : t))
         );
         setActiveDownloads((prev) => {
           const next = new Map(prev);
-          next.set(file.messageId, { progress: rounded, speed });
+          next.set(file.messageId, { progress: rounded, speed, isPaused: false, file });
           return next;
         });
         updateDownloadLiveActivity(taskId, rounded, speed);
@@ -436,6 +443,37 @@ export function App() {
       endDownloadLiveActivity(taskId, file, true);
       showToast(`Đã lưu tạm "${file.name}" vào Cloud app thành công! ✅`);
     } catch (err: any) {
+      if (err?.code === "DOWNLOAD_PAUSED" || err?.name === "DownloadPausedError") {
+        console.log(`Tiến trình tải ${file.name} đã tạm dừng.`);
+        setTransferTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? { ...t, status: "paused", speed: "Đã tạm dừng" } : t))
+        );
+        setActiveDownloads((prev) => {
+          const next = new Map(prev);
+          const curr = next.get(file.messageId);
+          if (curr) {
+            next.set(file.messageId, { ...curr, isPaused: true, speed: "Đã tạm dừng" });
+          }
+          return next;
+        });
+        pauseDownloadLiveActivity(taskId, currentActive?.progress || 0);
+        showToast(`Đã tạm dừng tải "${file.name}" ⏸️`);
+        return;
+      }
+
+      if (err?.code === "DOWNLOAD_CANCELLED" || err?.name === "DownloadCancelledError") {
+        console.log(`Tiến trình tải ${file.name} đã bị hủy.`);
+        setTransferTasks((prev) => prev.filter((t) => t.id !== taskId));
+        setActiveDownloads((prev) => {
+          const next = new Map(prev);
+          next.delete(file.messageId);
+          return next;
+        });
+        endDownloadLiveActivity(taskId, file, false, "Đã hủy tải");
+        showToast(`Đã hủy tải "${file.name}"`);
+        return;
+      }
+
       console.error(`Lỗi tải ${file.name}:`, err);
       setTransferTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, status: "error", error: err.message } : t))
@@ -448,6 +486,50 @@ export function App() {
       endDownloadLiveActivity(taskId, file, false, err.message);
       showToast(`Lỗi tải ${file.name}: ${err.message || "Thử lại sau"}`);
     }
+  };
+
+  // Tạm dừng tải tệp
+  const handlePauseDownload = (fileOrMsgId: CloudFile | number) => {
+    const msgId = typeof fileOrMsgId === "number" ? fileOrMsgId : fileOrMsgId.messageId;
+    const taskId = `dl-${msgId}`;
+    pauseTelegramDownload(msgId);
+    setActiveDownloads((prev) => {
+      const next = new Map(prev);
+      const curr = next.get(msgId);
+      if (curr) {
+        next.set(msgId, { ...curr, isPaused: true, speed: "Đã tạm dừng" });
+      }
+      return next;
+    });
+    setTransferTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, status: "paused", speed: "Đã tạm dừng" } : t))
+    );
+    const currProg = activeDownloads.get(msgId)?.progress || 0;
+    pauseDownloadLiveActivity(taskId, currProg);
+    showToast("Đã tạm dừng tiến trình tải ⏸️");
+  };
+
+  // Tiếp tục tải tệp
+  const handleResumeDownload = (file: CloudFile) => {
+    handleDownloadFileToApp(file);
+  };
+
+  // Hủy bỏ tiến trình tải tệp
+  const handleCancelDownload = (fileOrMsgId: CloudFile | number) => {
+    const msgId = typeof fileOrMsgId === "number" ? fileOrMsgId : fileOrMsgId.messageId;
+    const taskId = `dl-${msgId}`;
+    cancelTelegramDownload(msgId);
+    setActiveDownloads((prev) => {
+      const next = new Map(prev);
+      next.delete(msgId);
+      return next;
+    });
+    setTransferTasks((prev) => prev.filter((t) => t.id !== taskId));
+    const targetFile = typeof fileOrMsgId === "object" ? fileOrMsgId : files.find((f) => f.messageId === msgId);
+    if (targetFile) {
+      endDownloadLiveActivity(taskId, targetFile, false, "Đã hủy tải");
+    }
+    showToast("Đã hủy tiến trình tải");
   };
 
   // Chia sẻ / Mở trong ứng dụng Sideload (TrollStore, ESign, Scarlet...) hoặc Lưu vào Tệp
@@ -626,9 +708,13 @@ export function App() {
           showToast={showToast}
           isCached={downloadedFileIds.has(selectedFileForViewer.messageId)}
           isDownloading={activeDownloads.has(selectedFileForViewer.messageId)}
+          isPaused={activeDownloads.get(selectedFileForViewer.messageId)?.isPaused}
           downloadProgress={activeDownloads.get(selectedFileForViewer.messageId)?.progress}
           downloadSpeed={activeDownloads.get(selectedFileForViewer.messageId)?.speed}
           onDownloadToApp={handleDownloadFileToApp}
+          onPauseDownload={handlePauseDownload}
+          onResumeDownload={handleResumeDownload}
+          onCancelDownload={handleCancelDownload}
         />
       )}
 
@@ -648,16 +734,25 @@ export function App() {
           setTransferTasks((prev) => prev.filter((t) => t.status !== "completed"))
         }
         onRemoveTask={(taskId) => {
-          setTransferTasks((prev) => prev.filter((t) => t.id !== taskId));
           if (taskId.startsWith("dl-")) {
             const msgId = parseInt(taskId.replace("dl-", ""), 10);
             if (!isNaN(msgId)) {
-              setActiveDownloads((prev) => {
-                const next = new Map(prev);
-                next.delete(msgId);
-                return next;
-              });
+              handleCancelDownload(msgId);
+              return;
             }
+          }
+          setTransferTasks((prev) => prev.filter((t) => t.id !== taskId));
+        }}
+        onPauseTask={(task) => {
+          const msgId = task.messageId || parseInt(task.id.replace("dl-", ""), 10);
+          if (msgId) handlePauseDownload(msgId);
+        }}
+        onResumeTask={(task) => {
+          if (task.fileMeta) {
+            handleResumeDownload(task.fileMeta);
+          } else {
+            const file = files.find((f) => f.name === task.name);
+            if (file) handleResumeDownload(file);
           }
         }}
       />

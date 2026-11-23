@@ -43,6 +43,7 @@ jobs:
               cfg.packageClassList = cfg.packageClassList || [];
               if (!cfg.packageClassList.includes("PhotoSync")) cfg.packageClassList.push("PhotoSync");
               if (!cfg.packageClassList.includes("PhotoSyncPlugin")) cfg.packageClassList.push("PhotoSyncPlugin");
+              if (!cfg.packageClassList.includes("LiveActivity")) cfg.packageClassList.push("LiveActivity");
               if (!cfg.packageClassList.includes("LiveActivityPlugin")) cfg.packageClassList.push("LiveActivityPlugin");
               fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
               console.log("Injected plugins into packageClassList:", cfg.packageClassList);

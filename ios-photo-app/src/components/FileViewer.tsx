@@ -18,9 +18,11 @@ import {
   ZoomIn,
   ZoomOut,
   Play,
+  Pause,
   DownloadCloud,
   CheckCircle2,
   Rocket,
+  X,
 } from "lucide-react";
 import { shareOrSideloadCloudFile, isSideloadableFile } from "../services/shareService";
 
@@ -33,9 +35,13 @@ interface FileViewerProps {
   showToast: (msg: string) => void;
   isCached?: boolean;
   isDownloading?: boolean;
+  isPaused?: boolean;
   downloadProgress?: number;
   downloadSpeed?: string;
   onDownloadToApp?: (file: CloudFile) => void;
+  onPauseDownload?: (file: CloudFile) => void;
+  onResumeDownload?: (file: CloudFile) => void;
+  onCancelDownload?: (file: CloudFile) => void;
 }
 
 export const FileViewer: React.FC<FileViewerProps> = ({
@@ -47,9 +53,13 @@ export const FileViewer: React.FC<FileViewerProps> = ({
   showToast,
   isCached = false,
   isDownloading = false,
+  isPaused = false,
   downloadProgress,
   downloadSpeed,
   onDownloadToApp,
+  onPauseDownload,
+  onResumeDownload,
+  onCancelDownload,
 }) => {
   const [downloadedUrl, setDownloadedUrl] = useState<string | null>(null);
   const [isLocallyCached, setIsLocallyCached] = useState<boolean>(isCached);
@@ -290,27 +300,86 @@ export const FileViewer: React.FC<FileViewerProps> = ({
                 )}
               </div>
             ) : isDownloading ? (
-              /* Tiến trình tải xuống thời gian thực */
-              <div className="w-full p-4 bg-neutral-800/80 border border-blue-500/30 rounded-2xl space-y-2 text-left">
+              /* Tiến trình tải xuống thời gian thực có Tạm dừng / Tiếp tục / Hủy */
+              <div
+                className={`w-full p-4 rounded-2xl space-y-3 text-left border ${
+                  isPaused
+                    ? "bg-amber-950/20 border-amber-500/40"
+                    : "bg-neutral-800/80 border-blue-500/30"
+                }`}
+              >
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="flex items-center gap-1.5 text-blue-400">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Đang tải vào Cloud app...</span>
+                  <span
+                    className={`flex items-center gap-1.5 ${
+                      isPaused ? "text-amber-400" : "text-blue-400"
+                    }`}
+                  >
+                    {isPaused ? (
+                      <Pause className="w-3.5 h-3.5" />
+                    ) : (
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    )}
+                    <span>
+                      {isPaused
+                        ? "Đã tạm dừng tải"
+                        : "Đang tải vào Cloud app..."}
+                    </span>
                   </span>
-                  <span className="font-mono text-blue-400 font-bold">{downloadProgress || 0}%</span>
+                  <span
+                    className={`font-mono font-bold ${
+                      isPaused ? "text-amber-400" : "text-blue-400"
+                    }`}
+                  >
+                    {downloadProgress || 0}%
+                  </span>
                 </div>
 
                 {/* Thanh tiến trình gradient */}
                 <div className="w-full bg-neutral-700/60 rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 h-2 rounded-full transition-all duration-200"
+                    className={`h-2 rounded-full transition-all duration-200 ${
+                      isPaused
+                        ? "bg-gradient-to-r from-amber-500 to-orange-500"
+                        : "bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"
+                    }`}
                     style={{ width: `${downloadProgress || 0}%` }}
                   />
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] text-neutral-400">
-                  <span>Tốc độ: {downloadSpeed || "Đang đo..."}</span>
+                  <span>{isPaused ? "Tạm dừng" : `Tốc độ: ${downloadSpeed || "Đang đo..."}`}</span>
                   <span className="text-neutral-300 font-medium">{file.sizeFormatted}</span>
+                </div>
+
+                {/* Hàng nút Điều khiển: Tạm dừng / Tiếp tục & Hủy */}
+                <div className="flex items-center gap-2 pt-1 border-t border-neutral-700/40">
+                  {isPaused ? (
+                    <button
+                      onClick={() => onResumeDownload && onResumeDownload(file)}
+                      className="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-500 active:scale-98 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md shadow-blue-500/20"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-white" />
+                      <span>Tiếp tục tải</span>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => onPauseDownload && onPauseDownload(file)}
+                      className="flex-1 py-2 px-3 bg-amber-600/90 hover:bg-amber-500 active:scale-98 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md shadow-amber-500/20"
+                    >
+                      <Pause className="w-3.5 h-3.5" />
+                      <span>Tạm dừng tải</span>
+                    </button>
+                  )}
+
+                  {onCancelDownload && (
+                    <button
+                      onClick={() => onCancelDownload(file)}
+                      className="py-2 px-3.5 bg-neutral-700/80 hover:bg-red-500/20 hover:text-red-400 active:scale-98 text-neutral-300 text-xs font-semibold rounded-xl flex items-center justify-center gap-1 transition-all cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      <span>Hủy</span>
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (
@@ -351,18 +420,43 @@ export const FileViewer: React.FC<FileViewerProps> = ({
           </button>
         )}
 
-        {/* Nút Tải vào Cloud app */}
+        {/* Nút Tải vào Cloud app / Tạm dừng / Tiếp tục */}
         <button
-          onClick={handleDownloadToApp}
-          disabled={isDownloading}
-          className="p-2 text-neutral-300 active:opacity-60 transition-transform active:scale-110"
-          title={isLocallyCached ? "Đã lưu tạm trong Cloud app" : "Tải vào Cloud app"}
+          onClick={() => {
+            if (isLocallyCached) return;
+            if (isDownloading) {
+              if (isPaused) {
+                onResumeDownload && onResumeDownload(file);
+              } else {
+                onPauseDownload && onPauseDownload(file);
+              }
+            } else {
+              handleDownloadToApp();
+            }
+          }}
+          className="p-2 text-neutral-300 active:opacity-60 transition-transform active:scale-110 cursor-pointer"
+          title={
+            isLocallyCached
+              ? "Đã lưu tạm trong Cloud app"
+              : isDownloading
+              ? isPaused
+                ? "Chạm để Tiếp tục tải"
+                : "Chạm để Tạm dừng tải"
+              : "Tải vào Cloud app"
+          }
         >
           {isDownloading ? (
-            <div className="flex items-center gap-1 text-blue-400 text-xs font-bold font-mono">
-              <RefreshCw className="w-5 h-5 animate-spin" />
-              <span>{downloadProgress || 0}%</span>
-            </div>
+            isPaused ? (
+              <div className="flex items-center gap-1 text-amber-400 text-xs font-bold font-mono">
+                <Play className="w-4 h-4 fill-amber-400" />
+                <span>{downloadProgress || 0}%</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 text-blue-400 text-xs font-bold font-mono">
+                <Pause className="w-4 h-4 fill-blue-400" />
+                <span>{downloadProgress || 0}%</span>
+              </div>
+            )
           ) : isLocallyCached ? (
             <CheckCircle2 className="w-6 h-6 text-emerald-400" />
           ) : (
