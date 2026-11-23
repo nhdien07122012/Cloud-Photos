@@ -5,7 +5,6 @@
 import React, { useState, useEffect } from "react";
 import type { CloudFile, TelegramConfig } from "../types";
 import { FileIcon } from "./FileIcon";
-import { downloadTelegramFile } from "../services/telegramDriveService";
 import { getCachedFileData } from "../services/fileStorage";
 import {
   ChevronLeft,
@@ -21,7 +20,9 @@ import {
   Play,
   DownloadCloud,
   CheckCircle2,
+  Rocket,
 } from "lucide-react";
+import { shareOrSideloadCloudFile, isSideloadableFile } from "../services/shareService";
 
 interface FileViewerProps {
   file: CloudFile | null;
@@ -82,46 +83,17 @@ export const FileViewer: React.FC<FileViewerProps> = ({
     }
   };
 
-  // 2. Chia sẻ / Xuất ra Tệp của thiết bị (Chỉ kích hoạt khi người dùng chủ động bấm Chia sẻ)
+  // 2. Chia sẻ / Mở trong ứng dụng Sideload (TrollStore, ESign, Scarlet...) hoặc Lưu vào Tệp
   const handleExportToDevice = async () => {
     try {
-      showToast(`Đang chuẩn bị chia sẻ ${file.name}...`);
-      let dataBlob: Blob | null = null;
-      if (downloadedUrl) {
-        const res = await fetch(downloadedUrl);
-        dataBlob = await res.blob();
-      } else {
-        const cached = await getCachedFileData(file.messageId);
-        if (cached && cached.byteLength > 0) {
-          dataBlob = new Blob([cached], { type: file.mimeType });
-        } else {
-          const res = await downloadTelegramFile(config, file.messageId);
-          dataBlob = res.blob;
-        }
-      }
-
-      if (!dataBlob) return;
-      const fileObj = new File([dataBlob], file.name, { type: file.mimeType });
-
-      if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-        await navigator.share({
-          files: [fileObj],
-          title: file.name,
-        });
-        showToast("Đã mở menu chia sẻ!");
-        return;
-      }
-
-      // Trình duyệt dự phòng
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(dataBlob);
-      a.download = file.name;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      showToast("Đã lưu tệp ra máy!");
+      showToast(`Đang chuẩn bị "${file.name}"...`);
+      await shareOrSideloadCloudFile(config, file, (msg) => {
+        showToast(msg);
+      });
+      showToast("Đã mở menu chia sẻ & cài đặt!");
     } catch (err: any) {
       console.error("Lỗi chia sẻ:", err);
+      showToast(`Lỗi chia sẻ: ${err.message || err}`);
     }
   };
 
@@ -286,14 +258,36 @@ export const FileViewer: React.FC<FileViewerProps> = ({
                   </span>
                 </div>
 
-                {/* Nút tùy chọn nếu muốn xuất ra Tệp thiết bị */}
-                <button
-                  onClick={handleExportToDevice}
-                  className="w-full py-2.5 px-4 bg-neutral-800/90 hover:bg-neutral-700 active:scale-98 text-neutral-300 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-neutral-700/60"
-                >
-                  <Share2 className="w-3.5 h-3.5 text-blue-400" />
-                  <span>Chia sẻ / Lưu vào Tệp thiết bị</span>
-                </button>
+                {/* Nút Cài đặt Sideload hoặc Xuất / Chia sẻ */}
+                {isSideloadableFile(file) ? (
+                  <div className="space-y-2 pt-1">
+                    <button
+                      onClick={handleExportToDevice}
+                      className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 active:scale-98 text-white font-bold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition-all cursor-pointer"
+                    >
+                      <Rocket className="w-4 h-4" />
+                      <span>Cài đặt Sideload (TrollStore, ESign, Scarlet...)</span>
+                    </button>
+                    <p className="text-[10px] text-neutral-400 text-center">
+                      💡 Mở menu để chọn TrollStore, ESign, Scarlet, Feather hoặc AltStore
+                    </p>
+                    <button
+                      onClick={handleExportToDevice}
+                      className="w-full py-2 px-3 bg-neutral-800/80 hover:bg-neutral-700 active:scale-98 text-neutral-300 font-medium rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-neutral-700/60"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-blue-400" />
+                      <span>Lưu vào Tệp / Tùy chọn chia sẻ khác</span>
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleExportToDevice}
+                    className="w-full py-2.5 px-4 bg-neutral-800/90 hover:bg-neutral-700 active:scale-98 text-neutral-300 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-neutral-700/60"
+                  >
+                    <Share2 className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Mở bằng ứng dụng khác (Open In...) / Chia sẻ</span>
+                  </button>
+                )}
               </div>
             ) : isDownloading ? (
               /* Tiến trình tải xuống thời gian thực */

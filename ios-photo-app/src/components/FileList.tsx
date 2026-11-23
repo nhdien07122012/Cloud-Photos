@@ -15,6 +15,8 @@ import {
   DownloadCloud,
   CheckCircle2,
   RefreshCw,
+  Share2,
+  Rocket,
 } from "lucide-react";
 
 interface FileListProps {
@@ -35,6 +37,7 @@ interface FileListProps {
   downloadedFileIds?: Set<number>;
   activeDownloads?: Map<number, { progress: number; speed?: string }>;
   onOpenTransfers?: () => void;
+  onShareFile?: (file: CloudFile) => void;
 }
 
 export const FileList: React.FC<FileListProps> = ({
@@ -55,6 +58,7 @@ export const FileList: React.FC<FileListProps> = ({
   downloadedFileIds = new Set(),
   activeDownloads = new Map(),
   onOpenTransfers,
+  onShareFile,
 }) => {
   // Hiển thị thư mục nếu đang ở thư mục gốc "/"
   const showFolders = currentFolder === "/";
@@ -244,12 +248,38 @@ export const FileList: React.FC<FileListProps> = ({
                           <span>{activeDownloads.get(file.messageId)?.progress || 0}%</span>
                         </button>
                       ) : downloadedFileIds?.has(file.messageId) ? (
-                        <span
-                          className="p-1.5 text-emerald-400 shrink-0"
-                          title="Đã lưu tạm trong Cloud app (mở tức thì)"
-                        >
-                          <CheckCircle2 className="w-4 h-4" />
-                        </span>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <span
+                            className="p-1.5 text-emerald-400"
+                            title="Đã lưu tạm trong Cloud app (mở tức thì)"
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                          </span>
+                          {onShareFile && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onShareFile(file);
+                              }}
+                              className={`p-1.5 rounded-lg active:scale-95 transition-all cursor-pointer ${
+                                ["ipa", "tipa", "deb"].includes(file.extension.toLowerCase())
+                                  ? "bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/35"
+                                  : "text-neutral-400 hover:text-blue-400 hover:bg-neutral-800"
+                              }`}
+                              title={
+                                ["ipa", "tipa", "deb"].includes(file.extension.toLowerCase())
+                                  ? "Cài đặt qua Sideload (TrollStore, ESign, Scarlet...) hoặc Chia sẻ"
+                                  : "Chia sẻ / Mở bằng ứng dụng khác"
+                              }
+                            >
+                              {["ipa", "tipa", "deb"].includes(file.extension.toLowerCase()) ? (
+                                <Rocket className="w-3.5 h-3.5" />
+                              ) : (
+                                <Share2 className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          )}
+                        </div>
                       ) : (
                         <button
                           onClick={() => onDownloadFile(file)}
@@ -307,11 +337,37 @@ export const FileList: React.FC<FileListProps> = ({
                       {isSelected && <Check className="w-3.5 h-3.5" />}
                     </div>
                   ) : downloadedFileIds?.has(file.messageId) ? (
-                    <div
-                      className="absolute top-2.5 left-2.5 z-10 p-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                      title="Đã lưu tạm trong Cloud app"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1">
+                      <div
+                        className="p-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                        title="Đã lưu tạm trong Cloud app"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      </div>
+                      {onShareFile && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onShareFile(file);
+                          }}
+                          className={`p-1 rounded-full border shadow-md active:scale-95 transition-all ${
+                            ["ipa", "tipa", "deb"].includes(file.extension.toLowerCase())
+                              ? "bg-indigo-600/90 text-white border-indigo-400 hover:bg-indigo-500"
+                              : "bg-neutral-900/90 text-blue-400 border-neutral-700 hover:bg-neutral-800"
+                          }`}
+                          title={
+                            ["ipa", "tipa", "deb"].includes(file.extension.toLowerCase())
+                              ? "Cài đặt qua Sideload / Chia sẻ"
+                              : "Chia sẻ / Mở bằng ứng dụng khác"
+                          }
+                        >
+                          {["ipa", "tipa", "deb"].includes(file.extension.toLowerCase()) ? (
+                            <Rocket className="w-3 h-3" />
+                          ) : (
+                            <Share2 className="w-3 h-3" />
+                          )}
+                        </button>
+                      )}
                     </div>
                   ) : null}
 

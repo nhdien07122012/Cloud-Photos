@@ -36,6 +36,7 @@ import { FolderModal } from "./components/FolderModal";
 import { TransfersModal } from "./components/TransfersModal";
 import { DriveTabBar, type DriveTab } from "./components/DriveTabBar";
 import SettingsModal from "./components/SettingsModal";
+import { shareOrSideloadCloudFile } from "./services/shareService";
 import {
   Trash2,
   RefreshCw,
@@ -439,6 +440,20 @@ export function App() {
     }
   };
 
+  // Chia sẻ / Mở trong ứng dụng Sideload (TrollStore, ESign, Scarlet...) hoặc Lưu vào Tệp
+  const handleShareFile = async (file: CloudFile) => {
+    try {
+      showToast(`Đang chuẩn bị "${file.name}"...`);
+      await shareOrSideloadCloudFile(config, file, (msg) => {
+        showToast(msg);
+      });
+      showToast("Đã mở menu chia sẻ & cài đặt!");
+    } catch (err: any) {
+      console.error("Lỗi chia sẻ:", err);
+      showToast(`Lỗi chia sẻ: ${err.message || err}`);
+    }
+  };
+
   // Tạo thư mục mới
   const handleCreateFolder = async (folderName: string, color?: string) => {
     const newFolder: FolderItem = {
@@ -558,6 +573,7 @@ export function App() {
             downloadedFileIds={downloadedFileIds}
             activeDownloads={activeDownloads}
             onOpenTransfers={() => setIsTransfersModalOpen(true)}
+            onShareFile={handleShareFile}
           />
         )}
       </main>

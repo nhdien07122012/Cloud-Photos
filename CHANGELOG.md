@@ -4,6 +4,44 @@ Toàn bộ các phiên bản cập nhật, mã bản dựng (build number), chi 
 
 ---
 
+## [v2.0 (Build 33)] - 2026-11-23
+- **Commit SHA**: *(Tự động gắn sau khi commit)*
+- **Mục tiêu**:
+  1. **Phát triển tính năng Chia sẻ & Cài đặt qua ứng dụng Sideload / Chứng chỉ (TrollStore, ESign, Scarlet, Feather, AltStore, SideStore...)**:
+     - **Nguyên nhân trước đây chỉ thấy tùy chọn "Lưu vào Tệp"**:
+       + Trước đây tính năng chia sẻ trong `FileViewer` sử dụng Web Share API (`navigator.share({ files: [blob] })`) chạy bên trong WKWebView.
+       + Trình duyệt WKWebView của iOS coi Blob web là dữ liệu chia sẻ web tạm thời, không có định danh tài liệu thực (Document UTI) trên đĩa hệ thống.
+       + Do đó, hệ điều hành iOS chỉ hiển thị các tác vụ web cơ bản như AirDrop và "Lưu vào Tệp", hoàn toàn không kích hoạt các ứng dụng Document Handler của bên thứ 3.
+     - **Giải pháp toàn diện với Bộ kết nối tệp Native iOS (Native Document Sharing)**:
+       + **Tích hợp `@capacitor/filesystem` & `@capacitor/share` chuẩn native**: Khi người dùng chia sẻ tệp, dữ liệu nhị phân tải về sẽ được trích xuất an toàn thành tệp tin thực trên hệ thống tệp iOS (`Directory.Cache`) với đúng tên và phần mở rộng `.ipa` (hoặc `.zip`, `.pdf`, v.v.).
+       + **Xử lý tệp lớn không giật lag (Chunked Base64 Streaming)**: Tự động chia các tệp dung lượng lớn (80MB - 1GB+) thành các khối nhỏ 5MB để truyền qua Bridge mà không làm tràn bộ nhớ hay đứng màn hình.
+       + **Khai báo chuẩn iOS Uniform Type Identifiers (UTI) trong `Info.plist`**: Khai báo `com.apple.itunes.ipa` cho các định dạng `.ipa` và `.tipa` (kế thừa `public.data`, `public.archive`, `com.pkware.zip-archive`). Nhờ vậy, khi gọi `Share.share` với `file://.../*.ipa`, hệ điều hành iOS lập tức khớp và hiển thị toàn bộ các ứng dụng Sideload / Ký chứng chỉ đã cài đặt trên máy:
+         * **TrollStore** (Cài đặt vĩnh viễn không cần chứng chỉ)
+         * **ESign** (Ký chứng chỉ P12 / Mobileprovision)
+         * **Scarlet** (Ký và cài đặt trực tiếp)
+         * **Feather** (Ký mã nguồn mở hiện đại)
+         * **AltStore / SideStore / GBox** (Cài đặt qua Apple ID / Sideload)
+         * Cùng các tùy chọn chuẩn: AirDrop, Lưu vào Tệp, Sao chép.
+       + **Bật iTunes File Sharing (`UIFileSharingEnabled` & `LSSupportsOpeningDocumentsInPlace`)**: Cho phép người dùng và các ứng dụng bên thứ 3 có thể duyệt trực tiếp thư mục của CloudPhotos ngay trong ứng dụng **Tệp (Files)** của iOS.
+       + **Giao diện thân thiện & Nút Cài đặt Sideload nhanh**:
+         * Trong `FileList`: Thêm nút chia sẻ / cài đặt nhanh (biểu tượng Tên lửa 🚀 cho file IPA hoặc biểu tượng Share ↗️) ngay trên từng thẻ tệp đã tải xong mà không cần mở vào trình xem.
+         * Trong `FileViewer`: Thêm nút nổi bật **"Cài đặt Sideload (TrollStore, ESign, Scarlet...)"** cho các tệp IPA kèm chú thích hướng dẫn trực quan.
+- **Chi tiết thay đổi**:
+  - `ios-photo-app/package.json`: Bổ sung `@capacitor/filesystem@^8.1.5`.
+  - `ios-photo-app/src/services/shareService.ts`: Tạo mới module xử lý chia sẻ native và sideload.
+  - `ios-photo-app/src/components/FileViewer.tsx`: Nâng cấp xử lý chia sẻ và nút cài đặt Sideload trực tiếp.
+  - `ios-photo-app/src/components/FileList.tsx`: Bổ sung nút chia sẻ & cài đặt Sideload nhanh trên thẻ tệp (cả chế độ Danh sách và Lưới).
+  - `ios-photo-app/src/App.tsx`: Kết nối sự kiện `onShareFile` toàn cục.
+  - `ios-photo-app/ios/App/App/Info.plist`: Bổ sung `UIFileSharingEnabled`, `LSSupportsOpeningDocumentsInPlace`, `LSApplicationQueriesSchemes`, `UTImportedTypeDeclarations`.
+  - `ios-photo-app/src/components/SettingsModal.tsx`: Nâng cấp hiển thị Build 33.
+  - `ios-photo-app/ios/App/App.xcodeproj/project.pbxproj`: Nâng `CURRENT_PROJECT_VERSION` thành 33.
+- **Lệnh hoàn tác mẫu (Rollback)**:
+  ```bash
+  git revert HEAD --no-edit
+  ```
+
+---
+
 ## [v2.0 (Build 32)] - 2026-11-20
 - **Commit SHA**: *(Tự động gắn sau khi commit)*
 - **Mục tiêu**:
