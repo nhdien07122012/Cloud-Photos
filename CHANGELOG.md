@@ -4,6 +4,54 @@ Toàn bộ các phiên bản cập nhật, mã bản dựng (build number), chi 
 
 ---
 
+## [v2.0 (Build 34)] - 2026-11-23
+- **Commit SHA**: *(Tự động gắn sau khi commit)*
+- **Mục tiêu**:
+  1. **Tích hợp iOS Live Activity & Dynamic Island theo dõi tiến trình tải tệp thời gian thực**:
+     - **Vấn đề trước đây**: Khi người dùng bắt đầu tải một tệp tin lớn (như file `.ipa` 80MB - 1GB+) và chuyển sang ứng dụng khác hoặc khóa màn hình, iOS sẽ đóng băng tiến trình WKWebView / JavaScript, khiến việc tải bị ngắt quãng hoặc người dùng không thể biết tiến độ còn bao nhiêu.
+     - **Giải pháp Live Activity (ActivityKit) chuẩn phong cách Apple Dark Glass UI**:
+       + **Thiết kế banner Màn hình khóa (Lock Screen)**: Lấy cảm hứng từ giao diện thẻ của Uber (đúng theo hình ảnh người dùng cung cấp). Bao gồm:
+         * Icon đám mây đồng bộ kèm nhãn danh mục tệp (`IPA`, `VIDEO`, `DOCUMENT`).
+         * Tên tệp tin cắt gọn đẹp mắt giữa chuỗi (`truncationMode: .middle`).
+         * Thanh tiến trình gradient màu chuyển tiếp sống động (`LinearGradient(blue -> indigo -> purple)` khi đang tải và `green -> mint` khi hoàn tất).
+         * Điểm sáng đầu mũi tiến trình (Leading Glow Head) di chuyển mượt mà theo tỷ lệ % hoàn thành.
+         * Tốc độ tải trực tiếp (MB/s hoặc KB/s), dung lượng đã tải / tổng dung lượng, và % tiến trình.
+       + **Hỗ trợ toàn diện Đảo Động (Dynamic Island)**:
+         * Chế độ **Thu gọn (Compact)**: Hiển thị icon mũi tên tải xuống ở bên trái và số % tải ở bên phải viền camera.
+         * Chế độ **Siêu nhỏ (Minimal)**: Icon tải động khi có nhiều tác vụ cùng hoạt động.
+         * Chế độ **Mở rộng (Expanded)**: Khi người dùng nhấn giữ Dynamic Island, giao diện hiển thị đầy đủ tên tệp, thanh tiến trình, tốc độ tải và nút trạng thái.
+  2. **Duy trì tác vụ tải chạy ngầm (iOS Background Task)**:
+     - Tích hợp `UIApplication.shared.beginBackgroundTask` vào `DownloadBackgroundManager.swift`.
+     - Ngăn ngừa hệ điều hành iOS đưa WebView vào trạng thái "Sleep" khi người dùng vuốt về màn hình Home hoặc mở app khác.
+     - Nhờ tốc độ tải nhanh của Build 32 (10-25 MB/s), các tệp 80MB - 200MB sẽ hoàn tất trong 3-8 giây ngay trong nền.
+  3. **Thông báo cục bộ khi hoàn tất tải ngầm (Local Notifications)**:
+     - Tự động kiểm tra `UIApplication.shared.applicationState != .active`.
+     - Khi tải xong trong chế độ nền, phát thông báo đẩy: `✅ Tải tệp hoàn tất: Tệp "..." đã được lưu an toàn vào Cloud app` kèm âm thanh thông báo chuẩn iOS.
+  4. **Kiến trúc Native Extension & An toàn dự phòng**:
+     - Tạo riêng Widget Extension `CloudPhotosWidget` độc lập với App chính để tuân thủ kiến trúc ActivityKit của Apple.
+     - Cơ chế fallback an toàn: Thiết bị iOS < 16.2 hoặc Web/Desktop sẽ tự động bỏ qua Live Activity mà không phát sinh bất kỳ lỗi nào.
+- **Chi tiết thay đổi**:
+  - `ios-photo-app/ios/App/CloudPhotosWidget/DownloadActivityAttributes.swift`: Cấu trúc dữ liệu chia sẻ `ActivityAttributes` và `ContentState`.
+  - `ios-photo-app/ios/App/CloudPhotosWidget/CloudPhotosWidget.swift`: Giao diện SwiftUI cho Lock Screen & Dynamic Island.
+  - `ios-photo-app/ios/App/CloudPhotosWidget/CloudPhotosWidgetBundle.swift`: Entry point `@main` cho Widget Extension.
+  - `ios-photo-app/ios/App/CloudPhotosWidget/Info.plist`: Khai báo `com.apple.widgetkit-extension`.
+  - `ios-photo-app/ios/App/App/DownloadActivityAttributes.swift`: Bản sao thuộc tính bên trong App Target.
+  - `ios-photo-app/ios/App/App/DownloadBackgroundManager.swift`: Quản lý `UIBackgroundTaskIdentifier`, `Activity<DownloadActivityAttributes>`, và `UNUserNotificationCenter`.
+  - `ios-photo-app/ios/App/App/LiveActivityPlugin.swift`: Capacitor Native Plugin điều khiển Live Activity.
+  - `ios-photo-app/ios/App/App/AppDelegate.swift`: Đăng ký `LiveActivityPlugin` vào Capacitor Bridge.
+  - `ios-photo-app/ios/App/App/Info.plist`: Bổ sung `NSSupportsLiveActivities` và `NSSupportsLiveActivitiesFrequentUpdates`.
+  - `ios-photo-app/src/services/liveActivityService.ts`: Dịch vụ TypeScript điều phối Live Activity với throttle 3 lần/giây.
+  - `ios-photo-app/src/App.tsx`: Tích hợp vòng đời Live Activity vào `handleDownloadFileToApp`.
+  - `ios-photo-app/src/components/SettingsModal.tsx`: Hiển thị Build 34.
+  - `ios-photo-app/setup-widget-project.cjs`: Tự động cấu hình Target Dependency và Settings trong `project.pbxproj`.
+  - `.github/workflows/build-ipa.yml`: Tự động build widget extension và đóng gói vào `PlugIns/`.
+- **Lệnh hoàn tác mẫu (Rollback)**:
+  ```bash
+  git revert HEAD --no-edit
+  ```
+
+---
+
 ## [v2.0 (Build 33)] - 2026-11-23
 - **Commit SHA**: *(Tự động gắn sau khi commit)*
 - **Mục tiêu**:

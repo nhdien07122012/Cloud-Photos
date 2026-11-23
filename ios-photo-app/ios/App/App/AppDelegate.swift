@@ -64,6 +64,8 @@ public class ViewController: CAPBridgeViewController {
     private func registerCustomPlugins() {
         let plugin = PhotoSync()
         bridge?.registerPluginInstance(plugin)
+        let liveActivity = LiveActivityPlugin()
+        bridge?.registerPluginInstance(liveActivity)
     }
 }
 

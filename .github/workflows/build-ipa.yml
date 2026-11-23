@@ -43,10 +43,12 @@ jobs:
               cfg.packageClassList = cfg.packageClassList || [];
               if (!cfg.packageClassList.includes("PhotoSync")) cfg.packageClassList.push("PhotoSync");
               if (!cfg.packageClassList.includes("PhotoSyncPlugin")) cfg.packageClassList.push("PhotoSyncPlugin");
+              if (!cfg.packageClassList.includes("LiveActivityPlugin")) cfg.packageClassList.push("LiveActivityPlugin");
               fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
-              console.log("Injected PhotoSync into packageClassList:", cfg.packageClassList);
+              console.log("Injected plugins into packageClassList:", cfg.packageClassList);
             }
           '
+          node setup-widget-project.cjs
 
       - name: Build iOS App with Xcode
         run: |
@@ -67,6 +69,11 @@ jobs:
           cd ios-photo-app/ios/App
           mkdir -p Payload
           cp -r derived_data/Build/Products/Release-iphoneos/App.app Payload/App.app
+          mkdir -p Payload/App.app/PlugIns
+          if [ -d "derived_data/Build/Products/Release-iphoneos/CloudPhotosWidget.appex" ]; then
+            cp -r derived_data/Build/Products/Release-iphoneos/CloudPhotosWidget.appex Payload/App.app/PlugIns/
+            echo "✅ Embedded CloudPhotosWidget.appex into Payload/App.app/PlugIns/"
+          fi
           cp App/Assets.xcassets/AppIcon.appiconset/*.png Payload/App.app/ || true
           cp App/AppIcon*.png Payload/App.app/ || true
           cp App/iTunesArtwork*.png Payload/App.app/ || true

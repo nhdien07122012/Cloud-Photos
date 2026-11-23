@@ -38,6 +38,11 @@ import { DriveTabBar, type DriveTab } from "./components/DriveTabBar";
 import SettingsModal from "./components/SettingsModal";
 import { shareOrSideloadCloudFile } from "./services/shareService";
 import {
+  startDownloadLiveActivity,
+  updateDownloadLiveActivity,
+  endDownloadLiveActivity,
+} from "./services/liveActivityService";
+import {
   Trash2,
   RefreshCw,
 } from "lucide-react";
@@ -401,17 +406,20 @@ export function App() {
       return next;
     });
     showToast(`Đang tải ${file.name} vào Cloud app...`);
+    startDownloadLiveActivity(taskId, file);
 
     try {
       await downloadTelegramFile(config, file.messageId, (percent, speed) => {
+        const rounded = Math.round(percent);
         setTransferTasks((prev) =>
-          prev.map((t) => (t.id === taskId ? { ...t, progress: Math.round(percent), speed } : t))
+          prev.map((t) => (t.id === taskId ? { ...t, progress: rounded, speed } : t))
         );
         setActiveDownloads((prev) => {
           const next = new Map(prev);
-          next.set(file.messageId, { progress: Math.round(percent), speed });
+          next.set(file.messageId, { progress: rounded, speed });
           return next;
         });
+        updateDownloadLiveActivity(taskId, rounded, speed);
       });
 
       setTransferTasks((prev) =>
@@ -425,6 +433,7 @@ export function App() {
         return next;
       });
       setDownloadedFileIds((prev) => new Set(prev).add(file.messageId));
+      endDownloadLiveActivity(taskId, file, true);
       showToast(`Đã lưu tạm "${file.name}" vào Cloud app thành công! ✅`);
     } catch (err: any) {
       console.error(`Lỗi tải ${file.name}:`, err);
@@ -436,6 +445,7 @@ export function App() {
         next.delete(file.messageId);
         return next;
       });
+      endDownloadLiveActivity(taskId, file, false, err.message);
       showToast(`Lỗi tải ${file.name}: ${err.message || "Thử lại sau"}`);
     }
   };

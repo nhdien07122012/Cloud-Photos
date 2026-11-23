@@ -16,6 +16,16 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		571B6EE2D1FB4DA993F83063 /* DownloadActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABE4BDEEF05347199064FE68 /* DownloadActivityAttributes.swift */; };
+		1ACF9980BBBF4753883D4882 /* DownloadBackgroundManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800D63E323604E8FB85E1E68 /* DownloadBackgroundManager.swift */; };
+		284ECB9029F4406D9F7CF714 /* LiveActivityPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA76C31946CD41C7A9751B66 /* LiveActivityPlugin.swift */; };
+		F11634ED2A93408A990EB706 /* CloudPhotosWidget.appex in Copy Files */ = {isa = PBXBuildFile; fileRef = CFAA30AAAD6E4FD2B15DF86C /* CloudPhotosWidget.appex */; };
+		47C3FBB6C95C4BD682A5060B /* DownloadActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A35F3010A34A4B21B30B3310 /* DownloadActivityAttributes.swift */; };
+		74C8E3D0848C43E280845FBA /* CloudPhotosWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E462037046184373B82F5550 /* CloudPhotosWidget.swift */; };
+		86AE0A8AF70041E591C305AA /* CloudPhotosWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35AA3ED5EC41489CB52C6047 /* CloudPhotosWidgetBundle.swift */; };
+		77CFCE5AD62243A5A408C026 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1057DEC6620B4E7BB699835D /* ActivityKit.framework */; };
+		46013C127EED439F8B2491CA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 514D1018C67747CCA9F43FA1 /* WidgetKit.framework */; };
+		409BB5F803954B8DABF9171E /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CDC2880B516240F2B4EB8581 /* SwiftUI.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +40,16 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		ABE4BDEEF05347199064FE68 /* DownloadActivityAttributes.swift */ = {isa = PBXFileReference; name = "DownloadActivityAttributes.swift"; path = "App/DownloadActivityAttributes.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		800D63E323604E8FB85E1E68 /* DownloadBackgroundManager.swift */ = {isa = PBXFileReference; name = "DownloadBackgroundManager.swift"; path = "App/DownloadBackgroundManager.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		AA76C31946CD41C7A9751B66 /* LiveActivityPlugin.swift */ = {isa = PBXFileReference; name = "LiveActivityPlugin.swift"; path = "App/LiveActivityPlugin.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		CFAA30AAAD6E4FD2B15DF86C /* CloudPhotosWidget.appex */ = {isa = PBXFileReference; name = "CloudPhotosWidget.appex"; path = "CloudPhotosWidget.appex"; sourceTree = BUILT_PRODUCTS_DIR; fileEncoding = undefined; lastKnownFileType = undefined; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; };
+		A35F3010A34A4B21B30B3310 /* DownloadActivityAttributes.swift */ = {isa = PBXFileReference; name = "DownloadActivityAttributes.swift"; path = "CloudPhotosWidget/DownloadActivityAttributes.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		E462037046184373B82F5550 /* CloudPhotosWidget.swift */ = {isa = PBXFileReference; name = "CloudPhotosWidget.swift"; path = "CloudPhotosWidget/CloudPhotosWidget.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		35AA3ED5EC41489CB52C6047 /* CloudPhotosWidgetBundle.swift */ = {isa = PBXFileReference; name = "CloudPhotosWidgetBundle.swift"; path = "CloudPhotosWidget/CloudPhotosWidgetBundle.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		1057DEC6620B4E7BB699835D /* ActivityKit.framework */ = {isa = PBXFileReference; name = "ActivityKit.framework"; path = "System/Library/Frameworks/ActivityKit.framework"; sourceTree = SDKROOT; fileEncoding = undefined; lastKnownFileType = wrapper.framework; explicitFileType = undefined; includeInIndex = 0; };
+		514D1018C67747CCA9F43FA1 /* WidgetKit.framework */ = {isa = PBXFileReference; name = "WidgetKit.framework"; path = "System/Library/Frameworks/WidgetKit.framework"; sourceTree = SDKROOT; fileEncoding = undefined; lastKnownFileType = wrapper.framework; explicitFileType = undefined; includeInIndex = 0; };
+		CDC2880B516240F2B4EB8581 /* SwiftUI.framework */ = {isa = PBXFileReference; name = "SwiftUI.framework"; path = "System/Library/Frameworks/SwiftUI.framework"; sourceTree = SDKROOT; fileEncoding = undefined; lastKnownFileType = wrapper.framework; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -38,6 +58,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2021661231D4AC7A2BB7DC0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				77CFCE5AD62243A5A408C026 /* ActivityKit.framework in Frameworks */,
+				46013C127EED439F8B2491CA /* WidgetKit.framework in Frameworks */,
+				409BB5F803954B8DABF9171E /* SwiftUI.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -57,6 +87,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				CFAA30AAAD6E4FD2B15DF86C /* CloudPhotosWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -77,6 +108,17 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		3C22885E9CC94D55A24DA496 /* Plugins */ = {
+			isa = PBXGroup;
+			children = (
+				ABE4BDEEF05347199064FE68 /* DownloadActivityAttributes.swift */,
+				800D63E323604E8FB85E1E68 /* DownloadBackgroundManager.swift */,
+				AA76C31946CD41C7A9751B66 /* LiveActivityPlugin.swift */,
+			);
+			name = Plugins;
+			path = undefined;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -87,10 +129,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				CF9BD94684C549EF9336C314 /* Copy Files */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F4F346F7797248BEB6499425 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -100,14 +144,30 @@
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
 		};
+		859117C187C6493AA6F44DAF /* "CloudPhotosWidget" */ = {
+			isa = PBXNativeTarget;
+			name = "CloudPhotosWidget";
+			productName = "CloudPhotosWidget";
+			productReference = CFAA30AAAD6E4FD2B15DF86C;
+			productType = "com.apple.product-type.app-extension";
+			buildConfigurationList = C641C5CE97494CDD9CC4F8CB;
+			buildPhases = (
+				170249BC8DC54941ADAEC836 /* Sources */,
+				F2021661231D4AC7A2BB7DC0 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
 		504EC2FC1FED79650016851F /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastSwiftUpdateCheck = 0920;
-				LastUpgradeCheck = 0920;
+				LastSwiftUpdateCheck = 920;
+				LastUpgradeCheck = 920;
 				TargetAttributes = {
 					504EC3031FED79650016851F = {
 						CreatedOnToolsVersion = 9.2;
@@ -133,6 +193,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				859117C187C6493AA6F44DAF /* "CloudPhotosWidget" */,
 			);
 		};
 /* End PBXProject section */
@@ -160,6 +221,19 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				571B6EE2D1FB4DA993F83063 /* DownloadActivityAttributes.swift in Sources */,
+				1ACF9980BBBF4753883D4882 /* DownloadBackgroundManager.swift in Sources */,
+				284ECB9029F4406D9F7CF714 /* LiveActivityPlugin.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		170249BC8DC54941ADAEC836 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				47C3FBB6C95C4BD682A5060B /* DownloadActivityAttributes.swift in Sources */,
+				74C8E3D0848C43E280845FBA /* CloudPhotosWidget.swift in Sources */,
+				86AE0A8AF70041E591C305AA /* CloudPhotosWidgetBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -338,6 +412,44 @@
 			};
 			name = Release;
 		};
+		D1D38305F3F342B79C1329C4 /* Debug */ = {
+			name = Debug;
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				INFOPLIST_FILE = "CloudPhotosWidget/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_NAME = "CloudPhotosWidget";
+				SKIP_INSTALL = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.diennguyen.cloudphotos.widget";
+				SWIFT_VERSION = 5.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CURRENT_PROJECT_VERSION = 34;
+				MARKETING_VERSION = 1.3.0;
+				CODE_SIGN_STYLE = Automatic;
+			};
+		};
+		CCC67EBCDBED4A51B2ED935D /* Release */ = {
+			name = Release;
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = "CloudPhotosWidget/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_NAME = "CloudPhotosWidget";
+				SKIP_INSTALL = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.diennguyen.cloudphotos.widget";
+				SWIFT_VERSION = 5.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CURRENT_PROJECT_VERSION = 34;
+				MARKETING_VERSION = 1.3.0;
+				CODE_SIGN_STYLE = Automatic;
+			};
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -359,6 +471,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C641C5CE97494CDD9CC4F8CB /* Build configuration list for PBXNativeTarget "CloudPhotosWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D1D38305F3F342B79C1329C4 /* Debug */,
+				CCC67EBCDBED4A51B2ED935D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -375,6 +496,38 @@
 			productName = "CapApp-SPM";
 		};
 /* End XCSwiftPackageProductDependency section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CF9BD94684C549EF9336C314 /* Copy Files */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F11634ED2A93408A990EB706 /* CloudPhotosWidget.appex in Copy Files */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Copy Files";
+			dstPath = "";
+			dstSubfolderSpec = 13;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F4F346F7797248BEB6499425 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 859117C187C6493AA6F44DAF /* "CloudPhotosWidget" */;
+			targetProxy = A64F7750EDCC498B85E8275F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXContainerItemProxy section */
+		A64F7750EDCC498B85E8275F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 859117C187C6493AA6F44DAF;
+			remoteInfo = "CloudPhotosWidget";
+		};
+/* End PBXContainerItemProxy section */
 	};
 	rootObject = 504EC2FC1FED79650016851F /* Project object */;
 }
