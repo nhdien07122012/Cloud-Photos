@@ -8,13 +8,28 @@ on:
 jobs:
   build:
     name: Build CloudPhotos IPA
-    runs-on: macos-latest
+    runs-on: macos-15
     permissions:
       contents: write
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: Select Xcode 26 SDK
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$XCODE_APP" ]; then
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
+          xcodebuild -version
+          SDK_VER=$(xcrun --show-sdk-version --sdk iphoneos)
+          echo "Detected iOS SDK: $SDK_VER"
+          if [[ "$SDK_VER" != 26.* ]]; then
+            echo "ERROR: Expected iOS SDK 26.x, got $SDK_VER"
+            exit 1
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -45,6 +60,7 @@ jobs:
               if (!cfg.packageClassList.includes("PhotoSyncPlugin")) cfg.packageClassList.push("PhotoSyncPlugin");
               if (!cfg.packageClassList.includes("LiveActivity")) cfg.packageClassList.push("LiveActivity");
               if (!cfg.packageClassList.includes("LiveActivityPlugin")) cfg.packageClassList.push("LiveActivityPlugin");
+              if (!cfg.packageClassList.includes("NativeBridge")) cfg.packageClassList.push("NativeBridge");
               fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
               console.log("Injected plugins into packageClassList:", cfg.packageClassList);
             }
@@ -75,9 +91,6 @@ jobs:
             cp -r derived_data/Build/Products/Release-iphoneos/CloudPhotosWidget.appex Payload/App.app/PlugIns/
             echo "✅ Embedded CloudPhotosWidget.appex into Payload/App.app/PlugIns/"
           fi
-          cp App/Assets.xcassets/AppIcon.appiconset/*.png Payload/App.app/ || true
-          cp App/AppIcon*.png Payload/App.app/ || true
-          cp App/iTunesArtwork*.png Payload/App.app/ || true
           zip -qr CloudPhotos.ipa Payload
           echo "=== IPA File Created ==="
           ls -lh CloudPhotos.ipa

@@ -175,7 +175,7 @@ public class DownloadBackgroundManager: NSObject {
         // 2. Gửi thông báo đẩy cục bộ (Local Notification) nếu người dùng đang thoát app
         if UIApplication.shared.applicationState != .active {
             let content = UNMutableNotificationContent()
-            content.title = isCompleted ? "✅ Tải tệp hoàn tất" : "⚠️ Lỗi tải tệp"
+            content.title = isCompleted ? "Tải tệp hoàn tất" : "Lỗi tải tệp"
             content.body = isCompleted
                 ? "Tệp \"\(fileName)\" đã được lưu an toàn vào Cloud app."
                 : "Không thể tải \"\(fileName)\": \(statusMessage)"

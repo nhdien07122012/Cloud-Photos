@@ -26,6 +26,16 @@
 		77CFCE5AD62243A5A408C026 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1057DEC6620B4E7BB699835D /* ActivityKit.framework */; };
 		46013C127EED439F8B2491CA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 514D1018C67747CCA9F43FA1 /* WidgetKit.framework */; };
 		409BB5F803954B8DABF9171E /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CDC2880B516240F2B4EB8581 /* SwiftUI.framework */; };
+		222C75E6313549A0A41B6D1D /* LiquidGlassStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D27274DBC69412DA13152D7 /* LiquidGlassStyle.swift */; };
+		F5F66DE17A64459B89280904 /* CloudDriveModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2E4F7595A94553A6D417EA /* CloudDriveModels.swift */; };
+		82AFFE4E013F49CA9EDC879F /* NativeBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A045EF2C5ADA46E8B0304CEC /* NativeBridgePlugin.swift */; };
+		2BB8A2AFF55D4D2EBE86C534 /* RootContainerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A183805AFFBD477BB0740EBA /* RootContainerViewController.swift */; };
+		88F2EF94645A4B89BFE54F99 /* RootAppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C6B9A3960948928998CFCA /* RootAppView.swift */; };
+		919104F3A26E45648DB15329 /* DriveFilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 077AB41A53A9403E838D7783 /* DriveFilesView.swift */; };
+		8B8650973CAA423B8CD0E3E6 /* TransfersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6CB1504AE454B9C90FFAB8D /* TransfersView.swift */; };
+		1EC65FC1A4DE48A4B43BF6EE /* FileDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA33660836F045B882754F92 /* FileDetailView.swift */; };
+		550A573D2E0C4CEBBBEF535C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E38D98FC755B40D18039A26C /* SettingsView.swift */; };
+		A5B8FE474CE3421D87D8AEE2 /* AuxiliarySheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0722C3097E41D9850EB740 /* AuxiliarySheets.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -50,6 +60,16 @@
 		1057DEC6620B4E7BB699835D /* ActivityKit.framework */ = {isa = PBXFileReference; name = "ActivityKit.framework"; path = "System/Library/Frameworks/ActivityKit.framework"; sourceTree = SDKROOT; fileEncoding = undefined; lastKnownFileType = wrapper.framework; explicitFileType = undefined; includeInIndex = 0; };
 		514D1018C67747CCA9F43FA1 /* WidgetKit.framework */ = {isa = PBXFileReference; name = "WidgetKit.framework"; path = "System/Library/Frameworks/WidgetKit.framework"; sourceTree = SDKROOT; fileEncoding = undefined; lastKnownFileType = wrapper.framework; explicitFileType = undefined; includeInIndex = 0; };
 		CDC2880B516240F2B4EB8581 /* SwiftUI.framework */ = {isa = PBXFileReference; name = "SwiftUI.framework"; path = "System/Library/Frameworks/SwiftUI.framework"; sourceTree = SDKROOT; fileEncoding = undefined; lastKnownFileType = wrapper.framework; explicitFileType = undefined; includeInIndex = 0; };
+		0D27274DBC69412DA13152D7 /* LiquidGlassStyle.swift */ = {isa = PBXFileReference; name = "LiquidGlassStyle.swift"; path = "App/Theme/LiquidGlassStyle.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		4B2E4F7595A94553A6D417EA /* CloudDriveModels.swift */ = {isa = PBXFileReference; name = "CloudDriveModels.swift"; path = "App/Models/CloudDriveModels.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		A045EF2C5ADA46E8B0304CEC /* NativeBridgePlugin.swift */ = {isa = PBXFileReference; name = "NativeBridgePlugin.swift"; path = "App/Bridge/NativeBridgePlugin.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		A183805AFFBD477BB0740EBA /* RootContainerViewController.swift */ = {isa = PBXFileReference; name = "RootContainerViewController.swift"; path = "App/Bridge/RootContainerViewController.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		16C6B9A3960948928998CFCA /* RootAppView.swift */ = {isa = PBXFileReference; name = "RootAppView.swift"; path = "App/Views/RootAppView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		077AB41A53A9403E838D7783 /* DriveFilesView.swift */ = {isa = PBXFileReference; name = "DriveFilesView.swift"; path = "App/Views/DriveFilesView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		E6CB1504AE454B9C90FFAB8D /* TransfersView.swift */ = {isa = PBXFileReference; name = "TransfersView.swift"; path = "App/Views/TransfersView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		CA33660836F045B882754F92 /* FileDetailView.swift */ = {isa = PBXFileReference; name = "FileDetailView.swift"; path = "App/Views/FileDetailView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		E38D98FC755B40D18039A26C /* SettingsView.swift */ = {isa = PBXFileReference; name = "SettingsView.swift"; path = "App/Views/SettingsView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		EB0722C3097E41D9850EB740 /* AuxiliarySheets.swift */ = {isa = PBXFileReference; name = "AuxiliarySheets.swift"; path = "App/Views/AuxiliarySheets.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -114,6 +134,16 @@
 				ABE4BDEEF05347199064FE68 /* DownloadActivityAttributes.swift */,
 				800D63E323604E8FB85E1E68 /* DownloadBackgroundManager.swift */,
 				AA76C31946CD41C7A9751B66 /* LiveActivityPlugin.swift */,
+				0D27274DBC69412DA13152D7 /* LiquidGlassStyle.swift */,
+				4B2E4F7595A94553A6D417EA /* CloudDriveModels.swift */,
+				A045EF2C5ADA46E8B0304CEC /* NativeBridgePlugin.swift */,
+				A183805AFFBD477BB0740EBA /* RootContainerViewController.swift */,
+				16C6B9A3960948928998CFCA /* RootAppView.swift */,
+				077AB41A53A9403E838D7783 /* DriveFilesView.swift */,
+				E6CB1504AE454B9C90FFAB8D /* TransfersView.swift */,
+				CA33660836F045B882754F92 /* FileDetailView.swift */,
+				E38D98FC755B40D18039A26C /* SettingsView.swift */,
+				EB0722C3097E41D9850EB740 /* AuxiliarySheets.swift */,
 			);
 			name = Plugins;
 			path = undefined;
@@ -224,6 +254,16 @@
 				571B6EE2D1FB4DA993F83063 /* DownloadActivityAttributes.swift in Sources */,
 				1ACF9980BBBF4753883D4882 /* DownloadBackgroundManager.swift in Sources */,
 				284ECB9029F4406D9F7CF714 /* LiveActivityPlugin.swift in Sources */,
+				222C75E6313549A0A41B6D1D /* LiquidGlassStyle.swift in Sources */,
+				F5F66DE17A64459B89280904 /* CloudDriveModels.swift in Sources */,
+				82AFFE4E013F49CA9EDC879F /* NativeBridgePlugin.swift in Sources */,
+				2BB8A2AFF55D4D2EBE86C534 /* RootContainerViewController.swift in Sources */,
+				88F2EF94645A4B89BFE54F99 /* RootAppView.swift in Sources */,
+				919104F3A26E45648DB15329 /* DriveFilesView.swift in Sources */,
+				8B8650973CAA423B8CD0E3E6 /* TransfersView.swift in Sources */,
+				1EC65FC1A4DE48A4B43BF6EE /* FileDetailView.swift in Sources */,
+				550A573D2E0C4CEBBBEF535C /* SettingsView.swift in Sources */,
+				A5B8FE474CE3421D87D8AEE2 /* AuxiliarySheets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -308,7 +348,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -359,7 +399,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -374,19 +414,19 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 36;
 				INFOPLIST_FILE = App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 2.0.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.diennguyen.cloudphotos;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -396,18 +436,18 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 36;
 				INFOPLIST_FILE = App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.diennguyen.cloudphotos;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -425,11 +465,11 @@
 				PRODUCT_NAME = "CloudPhotosWidget";
 				SKIP_INSTALL = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.diennguyen.cloudphotos.widget";
-				SWIFT_VERSION = 5.0;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				SWIFT_VERSION = 5.10;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				CURRENT_PROJECT_VERSION = 35;
-				MARKETING_VERSION = 1.3.0;
+				CURRENT_PROJECT_VERSION = 36;
+				MARKETING_VERSION = 2.0.0;
 				CODE_SIGN_STYLE = Automatic;
 			};
 		};
@@ -442,11 +482,11 @@
 				PRODUCT_NAME = "CloudPhotosWidget";
 				SKIP_INSTALL = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.diennguyen.cloudphotos.widget";
-				SWIFT_VERSION = 5.0;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				SWIFT_VERSION = 5.10;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				CURRENT_PROJECT_VERSION = 35;
-				MARKETING_VERSION = 1.3.0;
+				CURRENT_PROJECT_VERSION = 36;
+				MARKETING_VERSION = 2.0.0;
 				CODE_SIGN_STYLE = Automatic;
 			};
 		};

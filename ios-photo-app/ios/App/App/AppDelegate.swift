@@ -66,6 +66,8 @@ public class ViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(plugin)
         let liveActivity = LiveActivity()
         bridge?.registerPluginInstance(liveActivity)
+        let nativeBridge = NativeBridge()
+        bridge?.registerPluginInstance(nativeBridge)
     }
 }
 
@@ -181,7 +183,7 @@ public class PhotoSync: CAPPlugin, CAPBridgedPlugin {
     @objc func presentLimitedPicker(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             if #available(iOS 14, *) {
-                let vc = self.bridge?.viewController ?? UIApplication.shared.windows.first?.rootViewController
+                let vc = UIApplication.topMostViewController() ?? self.bridge?.viewController
                 if let rootVC = vc {
                     PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: rootVC)
                     call.resolve(["success": true])

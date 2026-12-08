@@ -9,6 +9,7 @@ import { Share } from "@capacitor/share";
 import type { CloudFile, TelegramConfig } from "../types";
 import { getCachedFileData } from "./fileStorage";
 import { downloadTelegramFile } from "./telegramDriveService";
+import { presentNativeShareSheet } from "./nativeBridge";
 
 /**
  * Chuyển đổi an toàn ArrayBuffer sang chuỗi Base64 theo từng khối nhỏ (tránh tràn Stack Call trong JS engine)
@@ -108,6 +109,10 @@ export async function shareFileWithNativeSheet(
     );
 
     const isIpa = isSideloadableFile(file);
+
+    // Ưu tiên trình chia sẻ native hiển thị trên giao diện SwiftUI (Liquid Glass)
+    const presented = await presentNativeShareSheet(nativeUri, file.name);
+    if (presented) return;
 
     await Share.share({
       title: file.name,

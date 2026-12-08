@@ -4,6 +4,41 @@ Toàn bộ các phiên bản cập nhật, mã bản dựng (build number), chi 
 
 ---
 
+## [v2.0 (Build 36)] - 2026-12-09
+- **Commit SHA**: *(Tự động gắn sau khi commit)*
+- **Mục tiêu**:
+  1. **Thiết kế lại toàn bộ giao diện ứng dụng sang Native SwiftUI Liquid Glass chuẩn Apple iOS 26+ (giữ nguyên 100% chức năng & phiên đăng nhập MTProto / bộ nhớ đệm IndexedDB)**:
+     - **Kiến trúc Engine Headless + SwiftUI Native**:
+       + `RootContainerViewController` hiển thị lớp giao diện SwiftUI `RootAppView` toàn màn hình và giữ engine Capacitor/GramJS chạy ngầm phía sau thông qua `NativeBridgePlugin` + `CloudDriveStore`, bảo toàn 100% session MTProto, cache offline IndexedDB, tải đa luồng có tạm dừng/tiếp tục/hủy, chia sẻ/cài đặt Sideload, sao lưu/khôi phục iCloud JSON, dọn bộ nhớ iPhone và Live Activity.
+     - **4 Nguyên tắc Liquid Glass chuẩn Apple iOS 26+**:
+       + **Menu Bar đáy native `TabView` + `Tab(..., systemImage:, value:)`**: 4 tab (`Tệp`, `Gần đây`, `Tiến trình`, `Cài đặt`) kích hoạt hiệu ứng giọt thấu kính quang học gốc iOS 26; `ScrollView` trải xuống dưới vùng an toàn đáy (`.padding(.bottom, 24)`) để nội dung trượt và khúc xạ trực tiếp qua thanh tab nổi.
+       + **Thanh điều hướng `NavigationStack` + `.toolbar`**: Phân tách rõ `.topBarLeading`, `Menu` gom chức năng phụ ở `.topBarTrailing`, và nút hành động chính ở `.confirmationAction` (`Tải lên`, `Chia sẻ`, `Lưu`, `Xong`).
+       + **Phân tầng vật liệu — Không lồng kính trong kính**: Chỉ dùng Liquid Glass cho điều khiển nổi (`TabView`, `.toolbar`, Toast banner nổi, `.liquidGlassButton(...)`, `LiquidGlassGroup`), các thẻ nội dung trong `ScrollView` dùng `driveContentCard()` tối phẳng sắc nét.
+       + **100% SF Symbols, 0 emoji** trên toàn bộ giao diện SwiftUI và thông báo native.
+     - **Helper `LiquidGlassStyle.swift`**: Tích hợp `LiquidGlassGroup`, `.liquidGlassSurface`, `.liquidGlassCapsule`, `.liquidGlassCircle`, `.liquidGlassButton` dùng `#if compiler(>=6.2)` + `if #available(iOS 26.0, *)` kèm fallback tương thích mượt từ iOS 18–25.
+  2. **Bộ App Icon 3 biến thể chuẩn iOS 18+ / iOS 26 (`AppIcon.appiconset`)**:
+     - `AppIcon-Light.png` (`1024x1024`, `RGB` không kênh alpha).
+     - `AppIcon-Dark.png` (`1024x1024`, `RGBA` nền trong suốt).
+     - `AppIcon-Tinted.png` (`1024x1024`, `RGBA` mặt nạ đơn sắc xám-trắng trên nền trong suốt).
+     - Biên dịch sạch qua `Assets.car`, xóa bỏ cấu hình icon cũ trong `Info.plist`.
+  3. **Nâng cấp CI/CD lên Xcode 26 SDK (`macos-15`) & Deployment Target iOS 18.0 / Swift 5.10**:
+     - Tự động chọn `/Applications/Xcode_26*.app` và kiểm tra iOS SDK `26.x` trước khi build `.ipa`.
+- **Chi tiết thay đổi**:
+  - `ios-photo-app/ios/App/App/Theme/LiquidGlassStyle.swift`: Tạo tầng helper Liquid Glass chuẩn iOS 26+ & fallback iOS 18–25.
+  - `ios-photo-app/ios/App/App/Models/CloudDriveModels.swift`: Tạo model Swift ánh xạ dữ liệu Drive, Transfer, Channel, Config.
+  - `ios-photo-app/ios/App/App/Bridge/NativeBridgePlugin.swift` & `RootContainerViewController.swift`: Cầu nối 2 chiều giữa JS engine và SwiftUI.
+  - `ios-photo-app/ios/App/App/Views/*.swift`: Toàn bộ màn hình SwiftUI (`RootAppView`, `DriveFilesView`, `TransfersView`, `FileDetailView`, `SettingsView`, `AuxiliarySheets`).
+  - `ios-photo-app/ios/App/App/SceneDelegate.swift`, `AppDelegate.swift`, `DownloadBackgroundManager.swift`, `Info.plist`: Khởi chạy `RootContainerViewController`, đăng ký `NativeBridge`, gỡ emoji thông báo, gỡ icon cũ trong `Info.plist`.
+  - `ios-photo-app/src/services/nativeBridge.ts`, `src/services/shareService.ts`, `src/App.tsx`: Đồng bộ state headless, thumbnail, preview file, và Native Share Sheet lên SwiftUI.
+  - `ios-photo-app/scripts/generate_icons.py` & `ios-photo-app/ios/App/App/Assets.xcassets/AppIcon.appiconset/`: Bộ 3 App Icon mới Light/Dark/Tinted.
+  - `ios-photo-app/setup-widget-project.cjs` & `.github/workflows/build-ipa.yml`: Cấu hình Xcode 26 SDK, `IPHONEOS_DEPLOYMENT_TARGET = 18.0`, `SWIFT_VERSION = 5.10`, Build 36.
+- **Lệnh hoàn tác mẫu (Rollback)**:
+  ```bash
+  git revert HEAD --no-edit
+  ```
+
+---
+
 ## [v2.0 (Build 35)] - 2026-11-23
 - **Commit SHA**: *(Tự động gắn sau khi commit)*
 - **Mục tiêu**:

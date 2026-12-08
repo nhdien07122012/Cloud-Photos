@@ -10,11 +10,21 @@ project.parseSync();
 
 const appTargetUuid = project.getFirstTarget().uuid;
 
-// 1. Thêm các file Swift mới vào Target App chính
+// 1. Thêm các file Swift (Live Activity + Native SwiftUI Liquid Glass) vào Target App chính
 const appFiles = [
   'App/DownloadActivityAttributes.swift',
   'App/DownloadBackgroundManager.swift',
-  'App/LiveActivityPlugin.swift'
+  'App/LiveActivityPlugin.swift',
+  'App/Theme/LiquidGlassStyle.swift',
+  'App/Models/CloudDriveModels.swift',
+  'App/Bridge/NativeBridgePlugin.swift',
+  'App/Bridge/RootContainerViewController.swift',
+  'App/Views/RootAppView.swift',
+  'App/Views/DriveFilesView.swift',
+  'App/Views/TransfersView.swift',
+  'App/Views/FileDetailView.swift',
+  'App/Views/SettingsView.swift',
+  'App/Views/AuxiliarySheets.swift'
 ];
 
 appFiles.forEach(file => {
@@ -70,26 +80,31 @@ if (!widgetTargetUuid) {
   console.log(`Target ${widgetTargetName} đã tồn tại (UUID: ${widgetTargetUuid}), giữ nguyên cấu trúc.`);
 }
 
-// 5. Cập nhật Build Settings cho cả Target App và Widget Target
+// 5. Cập nhật Build Settings cho Project, Target App và Widget Target
+// - deploymentTarget iOS 18.0 (chạy được từ iOS 18+, bật Liquid Glass trên iOS 26+)
+// - SWIFT_VERSION 5.10 (ổn định với SwiftUI / PhotosUI / Core Image + #if compiler(>=6.2))
 const configs = project.pbxXCBuildConfigurationSection();
 for (const key in configs) {
+  if (key.endsWith('_comment')) continue;
   const cfg = configs[key];
   if (cfg && cfg.buildSettings) {
     const pName = (cfg.buildSettings.PRODUCT_NAME || '').replace(/['"]/g, '');
+    cfg.buildSettings.IPHONEOS_DEPLOYMENT_TARGET = '18.0';
+    if (cfg.buildSettings.SWIFT_VERSION !== undefined || pName === widgetTargetName || pName === '$(TARGET_NAME)' || pName === 'App') {
+      cfg.buildSettings.SWIFT_VERSION = '5.10';
+    }
     if (pName === widgetTargetName) {
-      cfg.buildSettings.SWIFT_VERSION = '5.0';
-      cfg.buildSettings.IPHONEOS_DEPLOYMENT_TARGET = '16.2';
       cfg.buildSettings.TARGETED_DEVICE_FAMILY = '"1,2"';
       cfg.buildSettings.INFOPLIST_FILE = '"CloudPhotosWidget/Info.plist"';
       cfg.buildSettings.PRODUCT_BUNDLE_IDENTIFIER = `"${widgetBundleId}"`;
-      cfg.buildSettings.CURRENT_PROJECT_VERSION = '35';
-      cfg.buildSettings.MARKETING_VERSION = '1.3.0';
+      cfg.buildSettings.CURRENT_PROJECT_VERSION = '36';
+      cfg.buildSettings.MARKETING_VERSION = '2.0.0';
       cfg.buildSettings.CODE_SIGN_STYLE = 'Automatic';
       cfg.buildSettings.SKIP_INSTALL = 'YES';
-    } else if (pName === 'App' || cfg.buildSettings.PRODUCT_NAME === undefined) {
-      if (cfg.buildSettings.CURRENT_PROJECT_VERSION) {
-        cfg.buildSettings.CURRENT_PROJECT_VERSION = '35';
-      }
+    } else if (pName === 'App' || pName === '$(TARGET_NAME)') {
+      cfg.buildSettings.CURRENT_PROJECT_VERSION = '36';
+      cfg.buildSettings.MARKETING_VERSION = '2.0.0';
+      cfg.buildSettings.ASSETCATALOG_COMPILER_APPICON_NAME = 'AppIcon';
     }
   }
 }
@@ -133,4 +148,4 @@ for (const k in fileRefs) {
 
 // Ghi lại tệp project.pbxproj
 fs.writeFileSync(projectPath, project.writeSync());
-console.log('✅ Đã cấu hình hoàn tất Widget Extension và lưu project.pbxproj!');
+console.log('✅ Đã cấu hình hoàn tất SwiftUI Liquid Glass + Widget Extension và lưu project.pbxproj!');
