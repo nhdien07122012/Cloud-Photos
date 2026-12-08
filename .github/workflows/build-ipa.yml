@@ -22,6 +22,8 @@ jobs:
           XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
           if [ -n "$XCODE_APP" ]; then
             sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+            sudo xcodebuild -license accept || true
+            sudo xcodebuild -runFirstLaunch || true
           fi
           xcodebuild -version
           SDK_VER=$(xcrun --show-sdk-version --sdk iphoneos)
@@ -68,10 +70,17 @@ jobs:
           node setup-widget-project.cjs
 
       - name: Build iOS App with Xcode
+        env:
+          GIT_CONFIG_COUNT: "0"
         run: |
+          set -o pipefail
           cd ios-photo-app/ios/App
-          xcodebuild -resolvePackageDependencies -project App.xcodeproj
-          xcodebuild clean build \
+          if ! xcodebuild -resolvePackageDependencies -project App.xcodeproj -derivedDataPath derived_data 2>&1 | tee resolve.log; then
+            ERR_MSG=$(tail -n 15 resolve.log | tr '\n' ' ')
+            echo "::error title=Resolve Packages Failed::$ERR_MSG"
+            exit 1
+          fi
+          if ! xcodebuild clean build \
             -project App.xcodeproj \
             -scheme App \
             -configuration Release \
@@ -79,7 +88,14 @@ jobs:
             -derivedDataPath derived_data \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" 2>&1 | tee build.log; then
+            ERR_MSG=$(grep -E "error:|fatal:" build.log | head -n 12 | tr '\n' ' ')
+            if [ -z "$ERR_MSG" ]; then
+              ERR_MSG=$(tail -n 15 build.log | tr '\n' ' ')
+            fi
+            echo "::error title=Xcode Build Failed::$ERR_MSG"
+            exit 1
+          fi
 
       - name: Package Payload into .ipa
         run: |
