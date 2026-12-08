@@ -148,4 +148,16 @@ for (const k in fileRefs) {
 
 // Ghi lại tệp project.pbxproj
 fs.writeFileSync(projectPath, project.writeSync());
+
+// 8. Đảm bảo CapApp-SPM/Package.swift tương thích swift-tools-version: 5.9 (.v15) sau cap sync
+const spmPackagePath = path.join(__dirname, 'ios/App/CapApp-SPM/Package.swift');
+if (fs.existsSync(spmPackagePath)) {
+  const pkgSrc = fs.readFileSync(spmPackagePath, 'utf8');
+  const fixedPkg = pkgSrc.replace(/platforms:\s*\[\.iOS\(\.v\d+\)\]/, 'platforms: [.iOS(.v15)]');
+  if (fixedPkg !== pkgSrc) {
+    fs.writeFileSync(spmPackagePath, fixedPkg, 'utf8');
+    console.log('Đã chuẩn hóa CapApp-SPM/Package.swift platforms -> [.iOS(.v15)]');
+  }
+}
+
 console.log('✅ Đã cấu hình hoàn tất SwiftUI Liquid Glass + Widget Extension và lưu project.pbxproj!');
